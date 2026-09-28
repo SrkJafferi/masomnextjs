@@ -38,6 +38,24 @@ export const programFormSchema = z
 
 export type ProgramFormValues = z.infer<typeof programFormSchema>;
 
+/** Version 1 recurrence is intentionally bounded to one calendar month. */
+export const programRecurrenceSchema = z
+  .object({
+    enabled: boolFromForm,
+    month: z.string().trim(),
+  })
+  .superRefine((values, context) => {
+    if (values.enabled && !/^\d{4}-(0[1-9]|1[0-2])$/.test(values.month)) {
+      context.addIssue({
+        code: "custom",
+        path: ["month"],
+        message: "Choose a valid month for the weekly repeats.",
+      });
+    }
+  });
+
+export type ProgramRecurrenceValues = z.infer<typeof programRecurrenceSchema>;
+
 /**
  * Normalizes arbitrary form entries into the string echo shape sent back to
  * the client on a validation error. Unknown/malformed entries become "" (or

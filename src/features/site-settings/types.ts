@@ -37,7 +37,7 @@ export type SiteSettingsRow = {
   updated_at: string;
 };
 
-/** What public components consume (no timestamps). */
+/** What public components consume. */
 export type PublicSiteSettings = Pick<
   SiteSettingsRow,
   | "email_announcements_enabled"
@@ -60,11 +60,7 @@ export type PublicSiteSettings = Pick<
   | "popup_display_pages"
   | "popup_frequency"
   | "popup_link_url"
-  /**
-   * Row version ("" in the error fallback). Exposed so session-scoped
-   * features (website popup) can version their state off the settings row
-   * without a second fetch.
-   */
+  /** Row version used by the admin form's stale-prop protection. */
   | "updated_at"
 >;
 

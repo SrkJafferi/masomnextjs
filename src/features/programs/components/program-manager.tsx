@@ -1,7 +1,7 @@
 "use client";
 
-import { PencilIcon, PlusIcon } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
+import { CalendarDaysIcon, CheckCircle2Icon, PencilIcon, PlusIcon } from "lucide-react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminThumb } from "@/components/admin/admin-thumb";
@@ -44,6 +44,11 @@ import {
 } from "@/lib/cms/validation";
 
 import { ProgramPosterField } from "./program-poster-field";
+import {
+  generateWeeklyOccurrenceDates,
+  programOccurrenceKey,
+  weekdayName,
+} from "../recurrence";
 
 type DialogState =
   { mode: "create" } | { mode: "edit"; program: ProgramAdminItem } | null;
@@ -68,6 +73,16 @@ function formatDate(iso: string | null): string {
   });
 }
 
+/** UTC-safe recurrence preview label: "Thursday, October 1". */
+function formatRecurrenceDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
 /**
  * True when the client-side action wrapper reported a stale server/deployment
  * (framework-level Server Action failure caught before the action ran).
@@ -96,17 +111,24 @@ function ProgramForm({
   program,
   action,
   onClose,
+  onSuccess,
+  existingPrograms,
 }: {
   isEdit: boolean;
   program: ProgramAdminItem | null;
   action: ProgramAction;
   onClose: () => void;
+  onSuccess: (message: string) => void;
+  existingPrograms: ProgramAdminItem[];
 }) {
   const [result, formAction] = useActionState(action, idleResult);
 
   useEffect(() => {
-    if (result.status === "success") onClose();
-  }, [result, onClose]);
+    if (result.status === "success") {
+      onSuccess(result.message);
+      onClose();
+    }
+  }, [result, onClose, onSuccess]);
 
   // ----- Entered-value preservation (React 19) -----
   // React resets uncontrolled form fields when a form action completes, so all
@@ -140,6 +162,46 @@ function ProgramForm({
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [posterLibraryItem, setPosterLibraryItem] =
     useState<ProgramPosterMedia | null>(null);
+
+  // Recurrence is create-only. It stays outside the base value echo so a
+  // validation error cannot reset the admin's selected month or toggle.
+  const [repeatEnabled, setRepeatEnabled] = useState(false);
+  const [recurrenceMonth, setRecurrenceMonth] = useState("");
+
+  useEffect(() => {
+    if (repeatEnabled && values.start_date && !recurrenceMonth) {
+      setRecurrenceMonth(values.start_date.slice(0, 7));
+    }
+  }, [repeatEnabled, recurrenceMonth, values.start_date]);
+
+  const recurrenceDates = useMemo(
+    () =>
+      repeatEnabled
+        ? generateWeeklyOccurrenceDates(values.start_date, recurrenceMonth)
+        : [],
+    [repeatEnabled, recurrenceMonth, values.start_date],
+  );
+  const existingOccurrenceKeys = useMemo(
+    () =>
+      new Set(
+        existingPrograms.map((item) =>
+          programOccurrenceKey(item.title, item.start_date, item.start_time),
+        ),
+      ),
+    [existingPrograms],
+  );
+  const recurrencePreview = useMemo(
+    () =>
+      recurrenceDates.map((date) => ({
+        date,
+        exists: existingOccurrenceKeys.has(
+          programOccurrenceKey(values.title, date, values.start_time || null),
+        ),
+      })),
+    [existingOccurrenceKeys, recurrenceDates, values.start_time, values.title],
+  );
+  const skippedPreviewCount = recurrencePreview.filter((item) => item.exists).length;
+  const newPreviewCount = recurrencePreview.length - skippedPreviewCount;
 
   return (
     <form action={formAction} className="space-y-4">
@@ -211,6 +273,111 @@ function ProgramForm({
           />
         </div>
       </div>
+
+      {!isEdit ? (
+        <div className="space-y-3 rounded-xl border border-border/70 bg-muted/25 p-4">
+          <input
+            type="hidden"
+            name="repeat_enabled"
+            value={repeatEnabled ? "true" : "false"}
+          />
+          <div className="flex items-center gap-3">
+            <Switch
+              id="repeat_enabled"
+              checked={repeatEnabled}
+              onCheckedChange={setRepeatEnabled}
+            />
+            <div>
+              <Label htmlFor="repeat_enabled">Repeat this program</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Create each weekly occurrence for one selected month.
+              </p>
+            </div>
+          </div>
+
+          {repeatEnabled ? (
+            <div className="space-y-4 border-t border-border/70 pt-4">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Repeat</p>
+                  <p className="mt-1 text-sm font-semibold text-foreground">Weekly</p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Repeats on</p>
+                  <p className="mt-1 text-sm font-semibold text-foreground">
+                    {weekdayName(values.start_date) ?? "Select a start date"}
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="recurrence_month"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Generate for
+                  </Label>
+                  <Input
+                    id="recurrence_month"
+                    name="recurrence_month"
+                    type="month"
+                    value={recurrenceMonth}
+                    onChange={(event) => setRecurrenceMonth(event.target.value)}
+                    required={repeatEnabled}
+                    className="h-9"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-brand-500/20 bg-card p-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <CalendarDaysIcon
+                    className="size-4 text-brand-600"
+                    aria-hidden="true"
+                  />
+                  Repeat preview
+                </div>
+                {recurrencePreview.length > 0 ? (
+                  <>
+                    <ul className="mt-3 space-y-2">
+                      {recurrencePreview.map((item) => (
+                        <li
+                          key={item.date}
+                          className="flex items-center justify-between gap-3 text-sm"
+                        >
+                          <span className="text-foreground">
+                            {formatRecurrenceDate(item.date)}
+                          </span>
+                          <span
+                            className={
+                              item.exists
+                                ? "shrink-0 text-xs font-medium text-sand-500"
+                                : "shrink-0 text-xs font-medium text-brand-700"
+                            }
+                          >
+                            {item.exists ? "Already exists — skip" : "Will create"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-3 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                      <p>
+                        {newPreviewCount} new{" "}
+                        {newPreviewCount === 1 ? "program" : "programs"} will be created
+                        {skippedPreviewCount > 0
+                          ? ` · ${skippedPreviewCount} existing ${skippedPreviewCount === 1 ? "occurrence" : "occurrences"} will be skipped`
+                          : ""}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Select a valid start date and month to preview the exact dates.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <Label htmlFor="location">Location (optional)</Label>
@@ -310,7 +477,17 @@ function ProgramForm({
   );
 }
 
-function ProgramDialog({ state, onClose }: { state: DialogState; onClose: () => void }) {
+function ProgramDialog({
+  state,
+  programs,
+  onClose,
+  onSuccess,
+}: {
+  state: DialogState;
+  programs: ProgramAdminItem[];
+  onClose: () => void;
+  onSuccess: (message: string) => void;
+}) {
   const isEdit = state?.mode === "edit";
   const program = isEdit ? state.program : null;
   const action = isEdit ? updateProgram : createProgram;
@@ -331,6 +508,8 @@ function ProgramDialog({ state, onClose }: { state: DialogState; onClose: () => 
           program={program}
           action={action}
           onClose={onClose}
+          onSuccess={onSuccess}
+          existingPrograms={programs}
         />
       </DialogContent>
     </Dialog>
@@ -346,6 +525,7 @@ export function ProgramManager({ programs }: { programs: ProgramAdminItem[] }) {
       ? { mode: "create" }
       : null,
   );
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
@@ -355,6 +535,16 @@ export function ProgramManager({ programs }: { programs: ProgramAdminItem[] }) {
           Add program
         </Button>
       </AdminPageHeader>
+
+      {successMessage ? (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-brand-500/25 bg-brand-50 px-4 py-3 text-sm text-brand-700"
+        >
+          <CheckCircle2Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{successMessage}</span>
+        </div>
+      ) : null}
 
       {programs.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
@@ -432,7 +622,12 @@ export function ProgramManager({ programs }: { programs: ProgramAdminItem[] }) {
         </div>
       )}
 
-      <ProgramDialog state={dialog} onClose={() => setDialog(null)} />
+      <ProgramDialog
+        state={dialog}
+        programs={programs}
+        onClose={() => setDialog(null)}
+        onSuccess={setSuccessMessage}
+      />
     </div>
   );
 }

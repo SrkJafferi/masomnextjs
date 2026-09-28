@@ -24,9 +24,6 @@ export async function SitePopupMount() {
     frequency:
       settings.popup_frequency === "always" ? ("always" as const) : ("session" as const),
     linkUrl: settings.popup_link_url ?? "",
-    // Settings row version — re-arms the session popup when the CMS config
-    // changes (updated_at bumps on every admin save via the DB trigger).
-    version: settings.updated_at,
   };
 
   return <SitePopup config={config} />;

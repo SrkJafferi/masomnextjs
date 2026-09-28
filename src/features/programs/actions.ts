@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath, revalidateTag } from "next/cache";
 
 import { logAdminActivity } from "@/lib/cms/activity";
@@ -15,7 +17,16 @@ import { CMS_BUCKETS, deleteImage, uploadImage } from "@/lib/media/storage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { listProgramPosterMedia } from "./media";
-import { programFormEchoFrom, programFormSchema } from "./schema";
+import {
+  generateWeeklyOccurrenceDates,
+  occurrenceEndDate,
+  programOccurrenceKey,
+} from "./recurrence";
+import {
+  programFormEchoFrom,
+  programFormSchema,
+  programRecurrenceSchema,
+} from "./schema";
 import { getProgramById } from "./queries";
 import type { ProgramPosterMedia } from "./types";
 
@@ -252,6 +263,91 @@ export async function createProgram(
       });
     }
 
+    const recurrence = programRecurrenceSchema.safeParse({
+      enabled: formData.get("repeat_enabled"),
+      month: formData.get("recurrence_month") ?? "",
+    });
+    if (!recurrence.success) {
+      const first = recurrence.error.issues[0]?.message ?? "Invalid recurrence.";
+      return fail({
+        correlationId,
+        operation,
+        stage: "validation",
+        errorCode: "RECURRENCE_INVALID",
+        detail: first,
+        userMessage: first,
+        values: stringEntries(formData),
+      });
+    }
+
+    let occurrenceDates = [parsed.data.start_date];
+    let skippedCount = 0;
+
+    if (recurrence.data.enabled) {
+      occurrenceDates = generateWeeklyOccurrenceDates(
+        parsed.data.start_date,
+        recurrence.data.month,
+      );
+      // A weekday can occur only four or five times in one month. The upper
+      // bound is deliberately defensive so malformed input can never create a
+      // large batch if recurrence modes expand later.
+      if (occurrenceDates.length < 4 || occurrenceDates.length > 5) {
+        return fail({
+          correlationId,
+          operation,
+          stage: "validation",
+          errorCode: "RECURRENCE_INVALID",
+          detail: `generated ${occurrenceDates.length} dates`,
+          userMessage: "Could not generate weekly dates for the selected month.",
+          values: stringEntries(formData),
+        });
+      }
+
+      // Client preview is advisory. The authoritative conflict check happens
+      // immediately before upload/insert using current database rows.
+      const supabase = await createSupabaseServerClient();
+      const { data: existing, error: duplicateError } = await supabase
+        .from("programs")
+        .select("title, start_date, start_time")
+        .in("start_date", occurrenceDates);
+
+      if (duplicateError) {
+        return fail({
+          correlationId,
+          operation,
+          stage: "database",
+          errorCode: "RECURRENCE_GENERATION_FAILED",
+          detail: duplicateError,
+          userMessage: "Could not check existing program dates. Please try again.",
+        });
+      }
+
+      const existingKeys = new Set(
+        (existing ?? []).map((row) =>
+          programOccurrenceKey(
+            (row as { title: string }).title,
+            (row as { start_date: string }).start_date,
+            (row as { start_time: string | null }).start_time,
+          ),
+        ),
+      );
+      const beforeFilter = occurrenceDates.length;
+      occurrenceDates = occurrenceDates.filter(
+        (date) =>
+          !existingKeys.has(
+            programOccurrenceKey(parsed.data.title, date, parsed.data.start_time),
+          ),
+      );
+      skippedCount = beforeFilter - occurrenceDates.length;
+
+      if (occurrenceDates.length === 0) {
+        return {
+          status: "success",
+          message: `No new programs were needed. ${skippedCount} existing ${skippedCount === 1 ? "occurrence was" : "occurrences were"} skipped.`,
+        };
+      }
+    }
+
     // Poster: either a brand-new upload or a reference to an existing file.
     // `uploadedPath` is tracked separately so a failed insert only removes the
     // file this request created — never a reused image.
@@ -292,25 +388,30 @@ export async function createProgram(
     }
 
     const supabase = await createSupabaseServerClient();
-    // .maybeSingle() (not .single()): a returned-zero-rows shape (e.g. an RLS
-    // policy change) must read as an error result, not throw into the catch.
+    const recurrenceGroupId = recurrence.data.enabled ? randomUUID() : null;
+    const rows = occurrenceDates.map((startDate) => ({
+      title: parsed.data.title,
+      description: parsed.data.description,
+      poster_path: posterPath,
+      start_date: startDate,
+      end_date: recurrence.data.enabled
+        ? occurrenceEndDate(parsed.data.start_date, parsed.data.end_date, startDate)
+        : parsed.data.end_date,
+      start_time: parsed.data.start_time,
+      end_time: parsed.data.end_time,
+      location: parsed.data.location,
+      link_url: parsed.data.link_url,
+      is_published: parsed.data.is_published,
+      sort_order: parsed.data.sort_order,
+      ...(recurrenceGroupId ? { recurrence_group_id: recurrenceGroupId } : {}),
+    }));
+
+    // One insert statement keeps the occurrence batch atomic under Postgres:
+    // either every remaining row is stored or none is.
     const { data: inserted, error } = await supabase
       .from("programs")
-      .insert({
-        title: parsed.data.title,
-        description: parsed.data.description,
-        poster_path: posterPath,
-        start_date: parsed.data.start_date,
-        end_date: parsed.data.end_date,
-        start_time: parsed.data.start_time,
-        end_time: parsed.data.end_time,
-        location: parsed.data.location,
-        link_url: parsed.data.link_url,
-        is_published: parsed.data.is_published,
-        sort_order: parsed.data.sort_order,
-      })
-      .select("id")
-      .maybeSingle();
+      .insert(rows)
+      .select("id");
 
     if (error) {
       if (uploadedPath) await deleteImage(BUCKET, uploadedPath);
@@ -318,16 +419,51 @@ export async function createProgram(
         correlationId,
         operation,
         stage: "database",
-        errorCode: "SAVE_FAILED",
+        errorCode: recurrence.data.enabled
+          ? "RECURRENCE_GENERATION_FAILED"
+          : "SAVE_FAILED",
         detail: error,
-        userMessage: "Could not save the program. Please try again.",
+        userMessage: recurrence.data.enabled
+          ? "Could not create the recurring programs. Please try again."
+          : "Could not save the program. Please try again.",
       });
     }
 
-    await logAdminActivity("program", "created", inserted?.id ?? null, parsed.data.title);
+    const createdCount = rows.length;
+    await logAdminActivity(
+      "program",
+      recurrence.data.enabled ? "created recurring batch" : "created",
+      inserted?.[0]?.id ?? null,
+      recurrence.data.enabled
+        ? `${parsed.data.title} (${createdCount} occurrences)`
+        : parsed.data.title,
+    );
 
-    revalidatePrograms();
-    return { status: "success", message: "Program added." };
+    try {
+      revalidatePrograms();
+    } catch (revalidateError) {
+      // Rows are already committed; never report a false save failure that
+      // could encourage the admin to create the same batch again.
+      logCmsError("programs:create:revalidate", revalidateError);
+      void logAdminDiagnostic({
+        correlationId,
+        operation,
+        stage: "revalidation",
+        errorCode: "REVALIDATE_FAILED",
+        safeMessage: safeDiagnosticMessage(revalidateError),
+      });
+    }
+
+    if (!recurrence.data.enabled) {
+      return { status: "success", message: "Program added." };
+    }
+    return {
+      status: "success",
+      message:
+        skippedCount > 0
+          ? `${createdCount} ${createdCount === 1 ? "program" : "programs"} created. ${skippedCount} existing ${skippedCount === 1 ? "occurrence was" : "occurrences were"} skipped.`
+          : `${createdCount} recurring ${createdCount === 1 ? "program" : "programs"} created.`,
+    };
   } catch (error) {
     // A redirect()/notFound() is control flow, not a bug — let Next handle it.
     if (isControlFlowError(error)) throw error;

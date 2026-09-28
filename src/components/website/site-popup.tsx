@@ -16,6 +16,12 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+import {
+  getPopupSessionStorage,
+  markPopupSeen,
+  wasPopupSeen,
+} from "./site-popup-session";
+
 /**
  * CMS-controlled promotional popup for public pages.
  *
@@ -27,10 +33,9 @@ import { cn } from "@/lib/utils";
  *   - render gate: enabled + artwork + current pathname ∈ popup_display_pages
  *   - delay:      popup_delay_seconds (1–10, default 3) after mount, cleaned
  *                 up on unmount/navigation so no timer leaks across routes
- *   - frequency:  "session" → sessionStorage key versioned by settings
- *                 updated_at (seen once → hidden on every selected page this
- *                 session; a CMS config/image change re-arms it), "always" →
- *                 every fresh page load
+ *   - frequency:  "session" → one stable sessionStorage marker shared by all
+ *                 selected pages (seen once → hidden for the rest of this tab
+ *                 session), "always" → every fresh qualifying page load
  *
  * Accessibility/behavior: built on the existing Radix Dialog primitives
  * (Escape, backdrop click, focus trap, scroll lock, focus restoration) with a
@@ -57,8 +62,6 @@ export type SitePopupConfig = {
   displayPages: string[];
   frequency: "session" | "always";
   linkUrl: string;
-  /** Settings row version — versioning key for the session "seen" marker. */
-  version: string;
 };
 
 /** Safe click-through: internal routes and https only — mirrors the CMS validation. */
@@ -100,33 +103,29 @@ export function SitePopup({ config }: { config: SitePopupConfig }) {
     }
 
     if (config.frequency === "session") {
-      try {
-        if (window.sessionStorage.getItem(seenKey(config.version))) {
-          setPhase("hidden");
-          return;
-        }
-      } catch {
-        // sessionStorage unavailable (privacy mode) — treat as not seen.
+      if (wasPopupSeen(getPopupSessionStorage())) {
+        setPhase("hidden");
+        setOpen(false);
+        return;
       }
     }
 
     const delayMs = Math.min(Math.max(config.delaySeconds, 1), 10) * 1000;
     const timer = window.setTimeout(() => {
-      if (config.frequency === "session") {
-        try {
-          // Mark as seen when it opens so navigating to another selected
-          // page mid-display cannot trigger a second popup this session.
-          window.sessionStorage.setItem(seenKey(config.version), "1");
-        } catch {
-          // Ignore — worst case the popup may show once more this session.
-        }
-      }
       setPhase("ready");
       setOpen(true);
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [eligible, config.frequency, config.delaySeconds, config.version, pathname]);
+  }, [eligible, config.frequency, config.delaySeconds, pathname]);
+
+  // Write only after React has opened the eligible popup. Closing is not
+  // required: refreshing while it is visible must still suppress a repeat.
+  useEffect(() => {
+    if (eligible && config.frequency === "session" && phase === "ready" && open) {
+      markPopupSeen(getPopupSessionStorage());
+    }
+  }, [eligible, config.frequency, open, phase]);
 
   const close = useCallback(() => setOpen(false), []);
   // Radix calls onOpenChange(false) for Escape, backdrop click and focus-out.
@@ -215,9 +214,4 @@ export function SitePopup({ config }: { config: SitePopupConfig }) {
       </DialogPortal>
     </Dialog>
   );
-}
-
-/** Versioned sessionStorage key — a CMS config/image change re-arms the popup. */
-function seenKey(version: string): string {
-  return `masom-site-popup-seen:${version || "0"}`;
 }

@@ -44,7 +44,7 @@ export async function WhatsAppFloatingButton() {
           "active:scale-95",
           "focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
           "motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100",
-          "animate-in fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none",
+          "animate-in duration-700 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none",
         )}
       >
         <WhatsAppIcon className="size-7 sm:size-8" />
@@ -59,7 +59,7 @@ export async function WhatsAppFloatingButton() {
             "text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-elevated sm:block",
             "translate-x-1 transition-all duration-200 ease-brand",
             "group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100",
-            "motion-reduce:transition-none motion-reduce:translate-x-0",
+            "motion-reduce:translate-x-0 motion-reduce:transition-none",
           )}
         >
           {settings.floating_whatsapp_label}

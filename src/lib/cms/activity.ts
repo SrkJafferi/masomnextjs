@@ -76,15 +76,17 @@ export async function getRecentActivity(limit = 5): Promise<ActivityRecord[]> {
 
     if (error) throw error;
 
-    return ((data ?? []) as Array<{
-      id: string;
-      module: ActivityModule;
-      action: string;
-      entity_id: string | null;
-      description: string | null;
-      created_at: string;
-      admin_email: string | null;
-    }>).map((row) => ({
+    return (
+      (data ?? []) as Array<{
+        id: string;
+        module: ActivityModule;
+        action: string;
+        entity_id: string | null;
+        description: string | null;
+        created_at: string;
+        admin_email: string | null;
+      }>
+    ).map((row) => ({
       id: row.id,
       module: row.module,
       action: row.action,
@@ -106,7 +108,9 @@ export async function getLatestLogin(userId: string): Promise<AdminLoginRecord |
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("admin_logins")
-      .select("id, ip_address, country_code, country_name, city, region, user_agent_summary, created_at")
+      .select(
+        "id, ip_address, country_code, country_name, city, region, user_agent_summary, created_at",
+      )
       .eq("admin_user_id", userId)
       .order("created_at", { ascending: false })
       .limit(1)

@@ -76,7 +76,8 @@ export async function submitDonation(formData: FormData): Promise<DonationAction
     );
     return {
       ok: false,
-      message: "Donation submissions are not available yet. Please contact MASOM directly.",
+      message:
+        "Donation submissions are not available yet. Please contact MASOM directly.",
     };
   }
 
@@ -167,9 +168,15 @@ async function sendDonorAutoReply(
     if (replyError) {
       // The submission is already safely delivered to MASOM; a failed
       // confirmation must not surface an error to the donor.
-      console.error("donations:auto-reply — send failed (submission still sent):", replyError);
+      console.error(
+        "donations:auto-reply — send failed (submission still sent):",
+        replyError,
+      );
     }
   } catch (replyException) {
-    console.error("donations:auto-reply — exception (submission still sent):", replyException);
+    console.error(
+      "donations:auto-reply — exception (submission still sent):",
+      replyException,
+    );
   }
 }

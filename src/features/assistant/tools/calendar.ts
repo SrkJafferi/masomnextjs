@@ -196,7 +196,8 @@ export const getHijriMonthDatesTool: AssistantTool = {
           type: "string",
           description:
             "Hijri month name as the visitor wrote it. MASOM's spellings are: " +
-            Object.values(hijriMonthNames).join(", ") + ".",
+            Object.values(hijriMonthNames).join(", ") +
+            ".",
         },
         year: {
           type: "integer",
@@ -222,7 +223,9 @@ export const getHijriMonthDatesTool: AssistantTool = {
           reason: "unknown_month",
           instruction:
             "That is not a recognised Hijri month. Ask the visitor to confirm which month " +
-            "they mean. MASOM's months are: " + Object.values(hijriMonthNames).join(", ") + ".",
+            "they mean. MASOM's months are: " +
+            Object.values(hijriMonthNames).join(", ") +
+            ".",
         },
       };
     }

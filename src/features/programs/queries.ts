@@ -89,9 +89,7 @@ function toProgramCard(row: ProgramRow): ProgramCard {
     // Cache-bust on updated_at so browsers / Next.js Image / CDN never serve a
     // stale poster after an admin replaces the image. The value changes only
     // when the program record is updated (typically the image itself).
-    posterSrc: posterSrc
-      ? `${posterSrc}?v=${encodeURIComponent(row.updated_at)}`
-      : null,
+    posterSrc: posterSrc ? `${posterSrc}?v=${encodeURIComponent(row.updated_at)}` : null,
     description: row.description,
     location: row.location,
     linkUrl: row.link_url,
@@ -247,25 +245,25 @@ export async function getProgramYears(): Promise<number[]> {
  * the sidebar badges. Wrapped in React cache() so the admin layout and the
  * dashboard page share ONE fetch per request instead of duplicating it.
  */
-export const getProgramCounts = cache(async (): Promise<{
-  total: number;
-  published: number;
-}> => {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("programs")
-    .select("is_published");
+export const getProgramCounts = cache(
+  async (): Promise<{
+    total: number;
+    published: number;
+  }> => {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.from("programs").select("is_published");
 
-  if (error) {
-    logCmsError("programs:counts", error);
-    return { total: 0, published: 0 };
-  }
-  const rows = (data ?? []) as Array<{ is_published: boolean }>;
-  return {
-    total: rows.length,
-    published: rows.filter((row) => row.is_published).length,
-  };
-});
+    if (error) {
+      logCmsError("programs:counts", error);
+      return { total: 0, published: 0 };
+    }
+    const rows = (data ?? []) as Array<{ is_published: boolean }>;
+    return {
+      total: rows.length,
+      published: rows.filter((row) => row.is_published).length,
+    };
+  },
+);
 
 export async function getProgramById(id: string): Promise<ProgramRow | null> {
   const supabase = await createSupabaseServerClient();

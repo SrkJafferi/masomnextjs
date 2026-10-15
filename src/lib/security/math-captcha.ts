@@ -111,5 +111,10 @@ export function createMathCaptcha(cookieName: string): MathCaptcha {
     return "ok";
   }
 
-  return { generateChallenge, applyChallenge, createCaptchaChallenge, verifyCaptchaAnswer };
+  return {
+    generateChallenge,
+    applyChallenge,
+    createCaptchaChallenge,
+    verifyCaptchaAnswer,
+  };
 }

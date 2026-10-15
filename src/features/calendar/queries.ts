@@ -4,16 +4,16 @@ import { cache } from "react";
 
 import { prayerTimeLabels } from "@/features/prayer-calendar/config";
 import { formatStoredTime } from "@/features/prayer-calendar/lib/next-prayer";
-import type { DailyPrayerTimings, PrayerTimeSlot } from "@/features/prayer-calendar/types";
+import type {
+  DailyPrayerTimings,
+  PrayerTimeSlot,
+} from "@/features/prayer-calendar/types";
 import { logCmsError } from "@/lib/cms/logging";
 import { createSupabaseCalendarClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { adminCalendarYear, publicTimingOrder } from "./config";
-import {
-  createHijriResolver,
-  type HijriResolver,
-} from "./hijri";
+import { createHijriResolver, type HijriResolver } from "./hijri";
 import type {
   CalendarDayAdminItem,
   CalendarDayRow,
@@ -109,7 +109,8 @@ export function createDayEventResolver(
   overrides: HijriOverrideRow[],
 ): (gregorianISO: string) => CalendarEventRow[] {
   const resolveHijri = createHijriResolver(months, overrides);
-  const normalizeTitle = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const normalizeTitle = (title: string) =>
+    title.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
   return (gregorianISO: string) => {
     const hijri = resolveHijri(gregorianISO);
@@ -214,11 +215,14 @@ export async function getCalendarMonths(year: number): Promise<CalendarMonthView
     const monthViews: CalendarMonthView[] = [];
     for (let month = 1; month <= 12; month += 1) {
       const total = daysInMonth(year, month);
-      const monthLabel = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-US", {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      });
+      const monthLabel = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(
+        "en-US",
+        {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        },
+      );
 
       const dayViews = [];
       for (let day = 1; day <= total; day += 1) {
@@ -307,11 +311,14 @@ export async function getCalendarMonth(
 
     const resolve: HijriResolver = createHijriResolver(months, overrides);
     const total = daysInMonth(year, month);
-    const monthLabel = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    });
+    const monthLabel = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(
+      "en-US",
+      {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      },
+    );
 
     const dayViews = [];
     for (let day = 1; day <= total; day += 1) {
@@ -375,9 +382,7 @@ export async function getTodayTimings(): Promise<DailyPrayerTimings> {
 
     return {
       gregorianDate: formatGregorianLong(today),
-      hijriDate: hijri
-        ? `${hijri.day} ${hijri.monthName} ${hijri.year} AH`
-        : null,
+      hijriDate: hijri ? `${hijri.day} ${hijri.monthName} ${hijri.year} AH` : null,
       slots: buildSlots(row),
     };
   } catch (error) {
@@ -399,25 +404,25 @@ export async function getTodayTimings(): Promise<DailyPrayerTimings> {
  * the sidebar badges. Wrapped in React cache() so the admin layout and the
  * dashboard page share ONE fetch per request instead of duplicating it.
  */
-export const getCalendarEventCounts = cache(async (): Promise<{
-  total: number;
-  active: number;
-}> => {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("calendar_events")
-    .select("is_active");
+export const getCalendarEventCounts = cache(
+  async (): Promise<{
+    total: number;
+    active: number;
+  }> => {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.from("calendar_events").select("is_active");
 
-  if (error) {
-    logCmsError("calendar:eventCounts", error);
-    return { total: 0, active: 0 };
-  }
-  const rows = (data ?? []) as Array<{ is_active: boolean }>;
-  return {
-    total: rows.length,
-    active: rows.filter((row) => row.is_active).length,
-  };
-});
+    if (error) {
+      logCmsError("calendar:eventCounts", error);
+      return { total: 0, active: 0 };
+    }
+    const rows = (data ?? []) as Array<{ is_active: boolean }>;
+    return {
+      total: rows.length,
+      active: rows.filter((row) => row.is_active).length,
+    };
+  },
+);
 
 export async function getAllCalendarDays(year: number): Promise<CalendarDayAdminItem[]> {
   const supabase = await createSupabaseServerClient();
@@ -562,10 +567,9 @@ export async function getAllCalendarEvents(): Promise<CalendarEventAdminItem[]> 
     logCmsError("calendar:getAllEvents:days", daysRes.error);
     return [];
   }
-  const dayDates =
-    ((daysRes.data as Array<{ gregorian_date: string }> | null) ?? []).map(
-      (row) => row.gregorian_date,
-    );
+  const dayDates = ((daysRes.data as Array<{ gregorian_date: string }> | null) ?? []).map(
+    (row) => row.gregorian_date,
+  );
 
   const resolveDayEvents = createDayEventResolver(events, months, overrides);
   const resolvedById = new Map<string, string>(); // event id → 2026 occurrence
@@ -594,8 +598,7 @@ export async function getAllCalendarEvents(): Promise<CalendarEventAdminItem[]> 
     .filter(
       // Hide events with no occurrence inside the admin year (instead of
       // showing their latest/foreign-year occurrence).
-      (event) =>
-        event.derived_gregorian_date.startsWith(`${adminCalendarYear}-`),
+      (event) => event.derived_gregorian_date.startsWith(`${adminCalendarYear}-`),
     )
     .sort((a, b) => a.derived_gregorian_date.localeCompare(b.derived_gregorian_date));
 }

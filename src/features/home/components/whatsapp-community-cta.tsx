@@ -56,9 +56,8 @@ export function WhatsAppCommunityCta() {
             Connected with MASOM
           </h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Join the MASOM WhatsApp Community to stay connected with the latest
-            programs, announcements, prayer updates and important community
-            information.
+            Join the MASOM WhatsApp Community to stay connected with the latest programs,
+            announcements, prayer updates and important community information.
           </p>
           <p className="mt-4 text-xs font-bold tracking-[0.18em] text-brand-600/80 uppercase">
             Announcements &middot; Programs &middot; Community Updates

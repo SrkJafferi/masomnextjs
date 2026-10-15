@@ -105,7 +105,9 @@ function sourceDateFor(date) {
 async function loadSourceTimings() {
   const sourceDates = gregorianDatesOfYear(SOURCE_YEAR);
   if (sourceDates.length !== SOURCE_YEAR_DAYS) {
-    throw new Error(`generated ${sourceDates.length} source dates, expected ${SOURCE_YEAR_DAYS}`);
+    throw new Error(
+      `generated ${sourceDates.length} source dates, expected ${SOURCE_YEAR_DAYS}`,
+    );
   }
   const { data, error } = await supabase
     .from("calendar_days")
@@ -154,7 +156,9 @@ async function applyProvisionalTimings(year, sourceByDate) {
 
   const targetDates = gregorianDatesOfYear(year);
   if (targetDates.length !== expected) {
-    throw new Error(`generated ${targetDates.length} dates for ${year}, expected ${expected}`);
+    throw new Error(
+      `generated ${targetDates.length} dates for ${year}, expected ${expected}`,
+    );
   }
   const byDate = new Map((targetRows ?? []).map((row) => [row.gregorian_date, row]));
   const missingRows = targetDates.filter((date) => !byDate.has(date));
@@ -163,7 +167,13 @@ async function applyProvisionalTimings(year, sourceByDate) {
       `STOP: ${missingRows.length} ${year} calendar_days rows missing (first: ${missingRows[0]}). ` +
         `Run scripts/seed-calendar-year.mjs --year=${year} first; nothing written for ${year}.`,
     );
-    return { updated: 0, alreadyMatching: 0, missingSource: 0, missingRows: missingRows.length, ok: false };
+    return {
+      updated: 0,
+      alreadyMatching: 0,
+      missingSource: 0,
+      missingRows: missingRows.length,
+      ok: false,
+    };
   }
 
   // 2. Build the exact per-row patches (write nothing yet).
@@ -208,7 +218,13 @@ async function applyProvisionalTimings(year, sourceByDate) {
   console.log(
     `calendar_days ${year}: ${toWrite.length} updated, ${alreadyMatching} already matching, ${missingSource} missing source.`,
   );
-  return { updated: toWrite.length, alreadyMatching, missingSource, missingRows: 0, ok: true };
+  return {
+    updated: toWrite.length,
+    alreadyMatching,
+    missingSource,
+    missingRows: 0,
+    ok: true,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -249,7 +265,8 @@ async function main() {
       .select("*", { count: "exact", head: true })
       .gte("gregorian_date", `${py}-01-01`)
       .lte("gregorian_date", `${py}-12-31`);
-    if (count !== SOURCE_YEAR_DAYS) throw new Error(`protected year ${py} day count changed: ${count}`);
+    if (count !== SOURCE_YEAR_DAYS)
+      throw new Error(`protected year ${py} day count changed: ${count}`);
   }
   console.log(`protected years 2025/2026: ${SOURCE_YEAR_DAYS} rows each (untouched).`);
 
@@ -266,8 +283,11 @@ async function main() {
     const incomplete = rows.filter((row) => TIMING_FIELDS.some((field) => !row[field]));
     const feb29 = rows.find((row) => row.gregorian_date.endsWith("-02-29"));
     if (feb29) {
-      const matchesFeb28 = TIMING_FIELDS.every((field) => feb29[field] === feb28Source[field]);
-      if (!matchesFeb28) throw new Error(`${year}-02-29 does not match 2026-02-28 after write`);
+      const matchesFeb28 = TIMING_FIELDS.every(
+        (field) => feb29[field] === feb28Source[field],
+      );
+      if (!matchesFeb28)
+        throw new Error(`${year}-02-29 does not match 2026-02-28 after write`);
       console.log(`${year}-02-29 = 2026-02-28 timings ✓ (provisional leap-day rule)`);
     }
     if (rows.length !== EXPECTED_DAYS[year] || incomplete.length > 0) {
@@ -277,7 +297,9 @@ async function main() {
           `${incomplete.length} with missing timings.`,
       );
     } else {
-      console.log(`all ${EXPECTED_DAYS[year]} ${year} rows fully populated with six timings ✓`);
+      console.log(
+        `all ${EXPECTED_DAYS[year]} ${year} rows fully populated with six timings ✓`,
+      );
     }
   }
   if (!allPopulated) process.exit(1);

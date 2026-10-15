@@ -37,9 +37,7 @@ import type { HijriOverrideAdminItem } from "@/features/calendar/types";
 import { idleResult } from "@/lib/cms/validation";
 
 type DialogState =
-  | { mode: "create" }
-  | { mode: "edit"; override: HijriOverrideAdminItem }
-  | null;
+  { mode: "create" } | { mode: "edit"; override: HijriOverrideAdminItem } | null;
 
 type OverrideAction = typeof createHijriOverride;
 
@@ -73,97 +71,97 @@ function OverrideForm({
 
   return (
     <form action={formAction} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="gregorian_date">Gregorian date</Label>
-            <Input
-              id="gregorian_date"
-              name="gregorian_date"
-              type="date"
-              defaultValue={override?.gregorian_date ?? ""}
-              required
-              readOnly={isEdit}
-              className={isEdit ? "bg-muted" : undefined}
-            />
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="gregorian_date">Gregorian date</Label>
+        <Input
+          id="gregorian_date"
+          name="gregorian_date"
+          type="date"
+          defaultValue={override?.gregorian_date ?? ""}
+          required
+          readOnly={isEdit}
+          className={isEdit ? "bg-muted" : undefined}
+        />
+      </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="col-span-2 space-y-2">
-              <Label htmlFor="hijri_month">Hijri month</Label>
-              <select
-                id="hijri_month"
-                name="hijri_month"
-                defaultValue={override?.hijri_month ?? 1}
-                className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
-              >
-                {Object.entries(hijriMonthNames).map(([value, name]) => (
-                  <option key={value} value={value}>
-                    {value}. {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="hijri_day">Day</Label>
-              <Input
-                id="hijri_day"
-                name="hijri_day"
-                type="number"
-                min={1}
-                max={30}
-                defaultValue={override?.hijri_day ?? 1}
-                required
-              />
-            </div>
-          </div>
+      <div className="grid grid-cols-3 gap-3">
+        <div className="col-span-2 space-y-2">
+          <Label htmlFor="hijri_month">Hijri month</Label>
+          <select
+            id="hijri_month"
+            name="hijri_month"
+            defaultValue={override?.hijri_month ?? 1}
+            className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
+          >
+            {Object.entries(hijriMonthNames).map(([value, name]) => (
+              <option key={value} value={value}>
+                {value}. {name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="hijri_day">Day</Label>
+          <Input
+            id="hijri_day"
+            name="hijri_day"
+            type="number"
+            min={1}
+            max={30}
+            defaultValue={override?.hijri_day ?? 1}
+            required
+          />
+        </div>
+      </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="hijri_year">Hijri year</Label>
-            <Input
-              id="hijri_year"
-              name="hijri_year"
-              type="number"
-              min={1}
-              defaultValue={override?.hijri_year ?? 1447}
-              required
-              className="w-32"
-            />
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="hijri_year">Hijri year</Label>
+        <Input
+          id="hijri_year"
+          name="hijri_year"
+          type="number"
+          min={1}
+          defaultValue={override?.hijri_year ?? 1447}
+          required
+          className="w-32"
+        />
+      </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="note">Note (optional)</Label>
-            <Input
-              id="note"
-              name="note"
-              placeholder="e.g. Eid moon sighted"
-              defaultValue={override?.note ?? ""}
-            />
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="note">Note (optional)</Label>
+        <Input
+          id="note"
+          name="note"
+          placeholder="e.g. Eid moon sighted"
+          defaultValue={override?.note ?? ""}
+        />
+      </div>
 
-          <div className="flex items-center gap-3">
-            <Switch
-              id="is_published"
-              name="is_published"
-              defaultChecked={override ? override.is_published : true}
-            />
-            <Label htmlFor="is_published">Published</Label>
-          </div>
+      <div className="flex items-center gap-3">
+        <Switch
+          id="is_published"
+          name="is_published"
+          defaultChecked={override ? override.is_published : true}
+        />
+        <Label htmlFor="is_published">Published</Label>
+      </div>
 
-          {result.status === "error" ? (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {result.message}
-            </p>
-          ) : null}
+      {result.status === "error" ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {result.message}
+        </p>
+      ) : null}
 
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="outline">
-                Cancel
-              </Button>
-            </DialogClose>
-            <SubmitButton pendingLabel="Saving…">
-              {isEdit ? "Save changes" : "Add override"}
-            </SubmitButton>
-          </DialogFooter>
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button type="button" variant="outline">
+            Cancel
+          </Button>
+        </DialogClose>
+        <SubmitButton pendingLabel="Saving…">
+          {isEdit ? "Save changes" : "Add override"}
+        </SubmitButton>
+      </DialogFooter>
     </form>
   );
 }
@@ -177,7 +175,9 @@ function OverrideDialog({ state, onClose }: { state: DialogState; onClose: () =>
     <Dialog open={state !== null} onOpenChange={(open) => (open ? null : onClose())}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Hijri override" : "Add Hijri override"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit Hijri override" : "Add Hijri override"}
+          </DialogTitle>
           <DialogDescription>
             Forces an exact Hijri date for one Gregorian day (a visible +1/-1 correction).
           </DialogDescription>
@@ -249,7 +249,11 @@ export function HijriOverrideManager({
                     {override.note ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <StatusBadge active={override.is_published} activeLabel="Published" inactiveLabel="Draft" />
+                    <StatusBadge
+                      active={override.is_published}
+                      activeLabel="Published"
+                      inactiveLabel="Draft"
+                    />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">

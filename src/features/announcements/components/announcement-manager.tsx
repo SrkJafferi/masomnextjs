@@ -38,9 +38,7 @@ import type { AnnouncementAdminItem } from "@/features/announcements/types";
 import { idleResult } from "@/lib/cms/validation";
 
 type DialogState =
-  | { mode: "create" }
-  | { mode: "edit"; announcement: AnnouncementAdminItem }
-  | null;
+  { mode: "create" } | { mode: "edit"; announcement: AnnouncementAdminItem } | null;
 
 type AnnouncementAction = typeof createAnnouncement;
 

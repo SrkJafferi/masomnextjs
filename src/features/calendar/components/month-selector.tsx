@@ -36,7 +36,11 @@ type MonthSelectorProps = {
  * The displayed year is carried through (hidden input) so month navigation
  * stays inside the selected year instead of snapping back to the shipped one.
  */
-export function MonthSelector({ selectedMonth, selectedYear, className }: MonthSelectorProps) {
+export function MonthSelector({
+  selectedMonth,
+  selectedYear,
+  className,
+}: MonthSelectorProps) {
   const year = selectedYear ?? calendarYear;
 
   return (

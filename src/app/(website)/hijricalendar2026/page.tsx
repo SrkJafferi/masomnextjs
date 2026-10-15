@@ -82,9 +82,10 @@ export default async function HijriCalendarPage({
         : calendarBasePath,
     );
   }
-  const selectedYear = explicitYear !== null && isSupportedCalendarYear(explicitYear)
-    ? explicitYear
-    : calendarYear;
+  const selectedYear =
+    explicitYear !== null && isSupportedCalendarYear(explicitYear)
+      ? explicitYear
+      : calendarYear;
   // When no month is requested, only the shipped year opens on the current
   // month — historical years open on January (there is no "current" month in
   // 2025 to land on).
@@ -93,7 +94,8 @@ export default async function HijriCalendarPage({
     selectedYear === calendarYear ? chicagoCurrentMonth() : 1,
   );
   const monthView =
-    (await getCalendarMonth(selectedYear, selectedMonth)) ?? emptyMonth(selectedYear, selectedMonth);
+    (await getCalendarMonth(selectedYear, selectedMonth)) ??
+    emptyMonth(selectedYear, selectedMonth);
   return (
     <CalendarView
       year={selectedYear}

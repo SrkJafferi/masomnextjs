@@ -27,7 +27,7 @@ export async function NextPrayerCard() {
           <MoonStarIcon aria-hidden="true" className="size-4" />
           Next Prayer
         </h2>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[0.6875rem] font-semibold text-brand-700 ring-1 ring-inset ring-brand-500/30">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[0.6875rem] font-semibold text-brand-700 ring-1 ring-brand-500/30 ring-inset">
           <span aria-hidden="true" className="relative flex size-1.5">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-500 opacity-75" />
             <span className="relative inline-flex size-1.5 rounded-full bg-brand-500" />

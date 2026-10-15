@@ -137,7 +137,10 @@ export function parseAssistantMarkdown(source: string): BlockNode[] {
   const blocks: BlockNode[] = [];
   // Split into blank-line separated chunks; each chunk is a paragraph or a
   // list. Soft (single) line breaks inside a chunk stay in that paragraph.
-  const chunks = source.replace(/\r\n?/g, "\n").trim().split(/\n{2,}/);
+  const chunks = source
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .split(/\n{2,}/);
 
   for (const chunk of chunks) {
     const lines = chunk.split("\n").filter((line) => line.trim().length > 0);

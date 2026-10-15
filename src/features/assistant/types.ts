@@ -55,6 +55,4 @@ export type AssistantSettings = {
 };
 
 /** Result envelope every assistant tool returns to the model. */
-export type ToolResult =
-  | { ok: true; data: unknown }
-  | { ok: false; error: string };
+export type ToolResult = { ok: true; data: unknown } | { ok: false; error: string };

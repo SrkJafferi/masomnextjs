@@ -94,7 +94,7 @@ export async function TodayPrayerSection() {
           </div>
 
           {/* Live next-prayer card. */}
-          <div className="order-1 relative overflow-hidden rounded-2xl border border-brand-500/25 bg-gradient-to-br from-brand-50 via-brand-50/50 to-card p-6 shadow-card sm:p-7 lg:order-2">
+          <div className="relative order-1 overflow-hidden rounded-2xl border border-brand-500/25 bg-gradient-to-br from-brand-50 via-brand-50/50 to-card p-6 shadow-card sm:p-7 lg:order-2">
             <div
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-brand-400 via-sand-400 to-transparent"

@@ -77,8 +77,8 @@ export default function OurMissionPage() {
               Our Mission
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70">
-              Providing and updating you with information regarding our activities conducted here
-              at MASOM, located in Chicago, IL.
+              Providing and updating you with information regarding our activities
+              conducted here at MASOM, located in Chicago, IL.
             </p>
           </Reveal>
         </Container>
@@ -102,8 +102,8 @@ export default function OurMissionPage() {
             <p className="mt-6 text-center text-base leading-[1.9] text-muted-foreground sm:text-lg sm:leading-[1.9]">
               By the grace of almighty Allah, and the 14 Ma’soomeen (Infallibles), we have
               organized this site to provide and update you with information regarding our
-              activities conducted here at MASOM (Midwest Association of Shia Organized Muslims)
-              located in Chicago, IL.
+              activities conducted here at MASOM (Midwest Association of Shia Organized
+              Muslims) located in Chicago, IL.
             </p>
             <p className="mt-10 text-center font-heading text-lg font-bold text-brand-600">
               Some of our goals are:

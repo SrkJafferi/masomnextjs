@@ -20,7 +20,12 @@ export const donationFormSchema = z.object({
     .regex(/^\d{1,7}(\.\d{1,2})?$/, "Enter a valid amount, e.g. 50 or 50.00.")
     .refine((value) => Number(value) > 0, "Please enter an amount greater than zero."),
   purpose: z.string().trim().max(120).optional().or(z.literal("")),
-  message: z.string().trim().max(1000, "Please keep your message under 1000 characters.").optional().or(z.literal("")),
+  message: z
+    .string()
+    .trim()
+    .max(1000, "Please keep your message under 1000 characters.")
+    .optional()
+    .or(z.literal("")),
   /** Honeypot field — must stay empty. Bots that fill it are silently dropped. */
   company: z.string().max(0, "Invalid submission."),
 });

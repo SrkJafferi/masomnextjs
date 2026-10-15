@@ -32,7 +32,12 @@ type ProgramCalendarViewProps = {
 const selectClassName =
   "h-11 appearance-none rounded-xl border border-border bg-card px-4 pr-10 text-sm font-semibold text-foreground shadow-card outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 hover:border-brand-500/40";
 
-export function ProgramCalendarView({ year, month, years, programs }: ProgramCalendarViewProps) {
+export function ProgramCalendarView({
+  year,
+  month,
+  years,
+  programs,
+}: ProgramCalendarViewProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
@@ -116,7 +121,7 @@ export function ProgramCalendarView({ year, month, years, programs }: ProgramCal
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search events…"
-            className="h-11 w-full rounded-xl border border-border bg-card pr-4 pl-10 text-sm text-foreground shadow-card outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+            className="h-11 w-full rounded-xl border border-border bg-card pr-4 pl-10 text-sm text-foreground shadow-card transition-colors outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           />
         </div>
       </div>
@@ -141,7 +146,9 @@ export function ProgramCalendarView({ year, month, years, programs }: ProgramCal
         <div className="mt-10 flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
           <CalendarDaysIcon className="size-10 text-brand-500/60" aria-hidden="true" />
           <p className="font-heading text-lg font-bold text-foreground">
-            {searching ? "No programs found for your search." : `No programs scheduled for ${monthName} ${year}.`}
+            {searching
+              ? "No programs found for your search."
+              : `No programs scheduled for ${monthName} ${year}.`}
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
             {searching

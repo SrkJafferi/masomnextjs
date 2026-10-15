@@ -125,12 +125,7 @@ export async function updateAnnouncement(
         ? "activated"
         : "deactivated"
       : "updated";
-  await logAdminActivity(
-    "announcement",
-    action,
-    id,
-    parsed.data.message.slice(0, 80),
-  );
+  await logAdminActivity("announcement", action, id, parsed.data.message.slice(0, 80));
 
   revalidateAnnouncements();
   return { status: "success", message: "Announcement updated." };

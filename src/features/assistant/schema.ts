@@ -20,11 +20,7 @@ import { ASSISTANT_LIMITS } from "./config";
 
 const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z
-    .string()
-    .trim()
-    .min(1)
-    .max(ASSISTANT_LIMITS.maxMessageLength),
+  content: z.string().trim().min(1).max(ASSISTANT_LIMITS.maxMessageLength),
 });
 
 export const chatRequestSchema = z.object({
@@ -46,11 +42,7 @@ export type ChatRequestInput = z.infer<typeof chatRequestSchema>;
 const MIN_YEAR = Math.min(...supportedCalendarYears);
 const MAX_YEAR = Math.max(...supportedCalendarYears);
 
-const calendarYearSchema = z
-  .number()
-  .int()
-  .min(MIN_YEAR)
-  .max(MAX_YEAR);
+const calendarYearSchema = z.number().int().min(MIN_YEAR).max(MAX_YEAR);
 
 /** "YYYY-MM-DD", additionally checked for real calendar validity. */
 const isoDateSchema = z
@@ -108,9 +100,10 @@ export const searchSiteKnowledgeSchema = z.object({
  */
 export type DonationTypeValue = (typeof DONATION_PURPOSES)[number]["value"];
 
-export const DONATION_TYPE_VALUES = DONATION_PURPOSES.map(
-  (purpose) => purpose.value,
-) as [DonationTypeValue, ...DonationTypeValue[]];
+export const DONATION_TYPE_VALUES = DONATION_PURPOSES.map((purpose) => purpose.value) as [
+  DonationTypeValue,
+  ...DonationTypeValue[],
+];
 
 /**
  * Donation intent registration — the ONLY write tool.

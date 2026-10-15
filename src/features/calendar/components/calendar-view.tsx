@@ -99,7 +99,8 @@ function MonthSection({
                       "border-b border-border/40 transition-colors last:border-0 hover:bg-muted/40",
                       isFriday && "bg-brand-50/40",
                       hasEvents && "bg-sand-100/40",
-                      isToday && "bg-brand-100/70 font-bold ring-1 ring-inset ring-brand-500/40",
+                      isToday &&
+                        "bg-brand-100/70 font-bold ring-1 ring-brand-500/40 ring-inset",
                     )}
                   >
                     <td className="px-3 py-2.5 whitespace-nowrap">
@@ -124,7 +125,9 @@ function MonthSection({
                           <span className={isToday ? "font-bold" : "font-semibold"}>
                             {day.hijri.day}
                           </span>{" "}
-                          <span className="text-muted-foreground">{day.hijri.monthName}</span>
+                          <span className="text-muted-foreground">
+                            {day.hijri.monthName}
+                          </span>
                         </span>
                       ) : (
                         <span className="text-muted-foreground">—</span>
@@ -133,7 +136,7 @@ function MonthSection({
                     {day.timings.map((slot) => (
                       <td
                         key={slot.key}
-                        className="px-3 py-2.5 text-center tabular-nums whitespace-nowrap text-foreground"
+                        className="px-3 py-2.5 text-center whitespace-nowrap text-foreground tabular-nums"
                       >
                         {slot.time ?? <span className="text-muted-foreground">—</span>}
                       </td>
@@ -180,8 +183,8 @@ function ProvisionalTimingsNote({ year }: { year: number }) {
       role="note"
       className="rounded-xl border border-border/60 bg-card px-4 py-2.5 text-xs text-muted-foreground"
     >
-      Prayer timings for {year} are based on the current MASOM schedule and may be
-      updated when year-specific timings are published.
+      Prayer timings for {year} are based on the current MASOM schedule and may be updated
+      when year-specific timings are published.
     </p>
   );
 }

@@ -34,7 +34,9 @@ const singleLine = (max: number) =>
     .string()
     .trim()
     .max(max, `Please keep this under ${max} characters.`)
-    .refine((value) => !/[\r\n]/.test(value), { message: "Line breaks are not allowed here." });
+    .refine((value) => !/[\r\n]/.test(value), {
+      message: "Line breaks are not allowed here.",
+    });
 
 const requiredSingleLine = (max: number, message: string) =>
   singleLine(max).refine((value) => value.length > 0, { message });
@@ -74,7 +76,10 @@ const phoneSchema = singleLine(40)
 
 /** Checkbox groups arrive as arrays; unknown values are rejected by the enum. */
 const optionalMultiSelect = <T extends readonly { value: string }[]>(options: T) =>
-  z.array(z.enum(values(options))).max(options.length).default([]);
+  z
+    .array(z.enum(values(options)))
+    .max(options.length)
+    .default([]);
 
 export const privateProgramSchema = z
   .object({
@@ -94,7 +99,10 @@ export const privateProgramSchema = z
       .string()
       .trim()
       .min(10, "Please describe the program (at least 10 characters).")
-      .max(SUMMARY_MAX_LENGTH, `Please keep the summary under ${SUMMARY_MAX_LENGTH} characters.`),
+      .max(
+        SUMMARY_MAX_LENGTH,
+        `Please keep the summary under ${SUMMARY_MAX_LENGTH} characters.`,
+      ),
     speaker: singleLine(160).default(""),
     attendees: z
       .string()
@@ -128,7 +136,10 @@ export const privateProgramSchema = z
         message: "Please agree to the MASOM guidelines before submitting.",
       }),
     applicantName: requiredSingleLine(160, "Please enter the applicant name(s)."),
-    electronicSignature: requiredSingleLine(160, "Please type your name as your signature."),
+    electronicSignature: requiredSingleLine(
+      160,
+      "Please type your name as your signature.",
+    ),
     agreementDate: dateString("Please choose the agreement date."),
     phone: phoneSchema,
     email: z
@@ -136,7 +147,9 @@ export const privateProgramSchema = z
       .trim()
       .min(1, "Please enter your email address.")
       .max(254, "Please enter a shorter email address.")
-      .refine((value) => !/[\r\n]/.test(value), { message: "Please enter a valid email address." })
+      .refine((value) => !/[\r\n]/.test(value), {
+        message: "Please enter a valid email address.",
+      })
       .pipe(z.email("Please enter a valid email address.")),
 
     /** Honeypot field — must stay empty. */

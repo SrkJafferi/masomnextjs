@@ -21,6 +21,7 @@ export async function getAssistantSettings(): Promise<AssistantSettings> {
     welcomeMessage:
       settings.ai_assistant_welcome_message?.trim() || ASSISTANT_DEFAULTS.welcomeMessage,
     fallbackMessage:
-      settings.ai_assistant_fallback_message?.trim() || ASSISTANT_DEFAULTS.fallbackMessage,
+      settings.ai_assistant_fallback_message?.trim() ||
+      ASSISTANT_DEFAULTS.fallbackMessage,
   };
 }

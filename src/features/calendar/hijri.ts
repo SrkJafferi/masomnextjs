@@ -137,10 +137,7 @@ export function createHijriToGregorian(
   const overrideMap = new Map(
     overrides.map(
       (o) =>
-        [
-          `${o.hijri_year}-${o.hijri_month}-${o.hijri_day}`,
-          o.gregorian_date,
-        ] as const,
+        [`${o.hijri_year}-${o.hijri_month}-${o.hijri_day}`, o.gregorian_date] as const,
     ),
   );
 

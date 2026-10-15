@@ -178,9 +178,7 @@ export async function findCalendarEvent(
           description: event.description,
           date,
           dateLabel: formatGregorianLong(date),
-          hijriLabel: hijri
-            ? `${hijri.day} ${hijri.monthName} ${hijri.year} AH`
-            : null,
+          hijriLabel: hijri ? `${hijri.day} ${hijri.monthName} ${hijri.year} AH` : null,
         });
       }
     }
@@ -274,7 +272,10 @@ export async function getPrayerTimes(date?: string): Promise<PrayerTimesResult |
         // Stored as the compact "4:31a"; expanded exactly like the website.
         time: row?.[key] ? formatStoredTime(row[key] as string) : null,
       })),
-      events: dayEvents.map((event) => ({ title: event.title, category: event.category })),
+      events: dayEvents.map((event) => ({
+        title: event.title,
+        category: event.category,
+      })),
       provisional: hasProvisionalTimings(year),
       missing: row === null,
     };
@@ -307,18 +308,53 @@ export function resolveHijriMonthNumber(input: string): number | null {
   if (!wanted) return null;
 
   const aliases: Record<string, number> = {
-    muharram: 1, moharram: 1, muharam: 1,
-    safar: 2, saphar: 2,
-    rabiulawwal: 3, rabiawwal: 3, rabiul: 3, rabi1: 3, rabiulawal: 3,
-    rabiussaani: 4, rabiussani: 4, rabiuthani: 4, rabi2: 4, rabiulsani: 4,
-    jamadiulawwal: 5, jamadiawwal: 5, jumadaulawwal: 5, jamadi1: 5,
-    jamadiussaani: 6, jamadiussani: 6, jumadaalthani: 6, jamadi2: 6,
-    rajab: 7, rajjab: 7,
-    shaabaan: 8, shaban: 8, shabaan: 8, shaaban: 8,
-    ramzan: 9, ramadan: 9, ramadhan: 9, ramzaan: 9,
-    shawwal: 10, shawaal: 10, shawal: 10,
-    zeeqaad: 11, zeeqaad1: 11, ziqaad: 11, zilqaad: 11, zilqad: 11, zulqada: 11,
-    zilhajj: 12, zilhaj: 12, zilhijjah: 12, zulhijjah: 12, zilhij: 12,
+    muharram: 1,
+    moharram: 1,
+    muharam: 1,
+    safar: 2,
+    saphar: 2,
+    rabiulawwal: 3,
+    rabiawwal: 3,
+    rabiul: 3,
+    rabi1: 3,
+    rabiulawal: 3,
+    rabiussaani: 4,
+    rabiussani: 4,
+    rabiuthani: 4,
+    rabi2: 4,
+    rabiulsani: 4,
+    jamadiulawwal: 5,
+    jamadiawwal: 5,
+    jumadaulawwal: 5,
+    jamadi1: 5,
+    jamadiussaani: 6,
+    jamadiussani: 6,
+    jumadaalthani: 6,
+    jamadi2: 6,
+    rajab: 7,
+    rajjab: 7,
+    shaabaan: 8,
+    shaban: 8,
+    shabaan: 8,
+    shaaban: 8,
+    ramzan: 9,
+    ramadan: 9,
+    ramadhan: 9,
+    ramzaan: 9,
+    shawwal: 10,
+    shawaal: 10,
+    shawal: 10,
+    zeeqaad: 11,
+    zeeqaad1: 11,
+    ziqaad: 11,
+    zilqaad: 11,
+    zilqad: 11,
+    zulqada: 11,
+    zilhajj: 12,
+    zilhaj: 12,
+    zilhijjah: 12,
+    zulhijjah: 12,
+    zilhij: 12,
   };
 
   if (aliases[wanted]) return aliases[wanted];

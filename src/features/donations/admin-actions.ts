@@ -81,7 +81,12 @@ export async function setDonationIntentStatus(
   }
 
   // Description names the donor, never the amount or the note.
-  await logAdminActivity("donation", `marked ${nextStatus}`, id, `Intent from ${existing.name}`);
+  await logAdminActivity(
+    "donation",
+    `marked ${nextStatus}`,
+    id,
+    `Intent from ${existing.name}`,
+  );
 
   revalidatePath("/admin/donation-intents");
   revalidatePath("/admin");

@@ -1,10 +1,5 @@
 export type PrayerTimeKey =
-  | "fajr"
-  | "sunrise"
-  | "zohar"
-  | "sunset"
-  | "maghrib"
-  | "midnight";
+  "fajr" | "sunrise" | "zohar" | "sunset" | "maghrib" | "midnight";
 
 export type PrayerTimeSlot = {
   key: PrayerTimeKey;

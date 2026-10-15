@@ -39,8 +39,14 @@ export async function setSubscriberStatus(
     .maybeSingle();
 
   if (selectError || !existing) {
-    logCmsError("newsletter:setStatus:lookup", selectError ?? new Error("Subscriber not found."));
-    return { status: "error", message: "Could not update the subscriber. Please try again." };
+    logCmsError(
+      "newsletter:setStatus:lookup",
+      selectError ?? new Error("Subscriber not found."),
+    );
+    return {
+      status: "error",
+      message: "Could not update the subscriber. Please try again.",
+    };
   }
 
   if (existing.status === nextStatus) {
@@ -54,13 +60,18 @@ export async function setSubscriberStatus(
       unsubscribed_at: nextStatus === "unsubscribed" ? new Date().toISOString() : null,
       // Re-subscribing via the admin re-affirms consent the same way the
       // public form does; unsubscribing keeps the historical consent flag.
-      ...(nextStatus === "subscribed" ? { consent: true, subscribed_at: new Date().toISOString() } : {}),
+      ...(nextStatus === "subscribed"
+        ? { consent: true, subscribed_at: new Date().toISOString() }
+        : {}),
     })
     .eq("id", id);
 
   if (updateError) {
     logCmsError("newsletter:setStatus", updateError);
-    return { status: "error", message: "Could not update the subscriber. Please try again." };
+    return {
+      status: "error",
+      message: "Could not update the subscriber. Please try again.",
+    };
   }
 
   await logAdminActivity(

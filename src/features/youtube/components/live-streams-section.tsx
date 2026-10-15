@@ -45,11 +45,15 @@ export function LiveStreamsSection({ streams }: LiveStreamsSectionProps) {
               <div className="max-w-md">
                 <h3 className="text-xl font-bold text-white">Watch Our Live Programs</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">
-                  Join MASOM&apos;s streams on our official YouTube channel for majalis, programs and
-                  community broadcasts.
+                  Join MASOM&apos;s streams on our official YouTube channel for majalis,
+                  programs and community broadcasts.
                 </p>
               </div>
-              <Button asChild variant="secondary" className="h-11 bg-white px-6 text-sm font-bold text-brand-700 hover:bg-white/90">
+              <Button
+                asChild
+                variant="secondary"
+                className="h-11 bg-white px-6 text-sm font-bold text-brand-700 hover:bg-white/90"
+              >
                 <a
                   href={YOUTUBE_CHANNEL_STREAMS_URL}
                   target="_blank"

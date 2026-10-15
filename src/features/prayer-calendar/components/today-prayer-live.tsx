@@ -61,8 +61,7 @@ export function TodayPrayerLive({ candidates, serverNow }: TodayPrayerLiveProps)
   }
 
   const nextIndex = candidates.findIndex((candidate) => candidate.target > now);
-  const next =
-    nextIndex >= 0 ? candidates[nextIndex] : candidates[candidates.length - 1];
+  const next = nextIndex >= 0 ? candidates[nextIndex] : candidates[candidates.length - 1];
   const prev = nextIndex > 0 ? candidates[nextIndex - 1] : null;
   const remaining = Math.max(0, next.target - now);
   const progress = prev
@@ -105,7 +104,7 @@ export function TodayPrayerLive({ candidates, serverNow }: TodayPrayerLiveProps)
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="flex items-center gap-3.5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-700 ring-1 ring-inset ring-brand-500/25">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-700 ring-1 ring-brand-500/25 ring-inset">
             <MoonStarIcon aria-hidden="true" className="size-5" />
           </span>
           <div>

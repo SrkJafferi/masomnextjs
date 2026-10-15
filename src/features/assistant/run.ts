@@ -88,7 +88,10 @@ export async function runAssistant(options: {
         return { ok: true, reply: completion.text, usedTools };
       }
 
-      const requested = completion.toolUses.slice(0, ASSISTANT_LIMITS.maxToolCallsPerRound);
+      const requested = completion.toolUses.slice(
+        0,
+        ASSISTANT_LIMITS.maxToolCallsPerRound,
+      );
 
       messages.push({
         role: "assistant",
@@ -131,7 +134,10 @@ export async function runAssistant(options: {
     if (error instanceof AiProviderError) {
       // Kind + status only. The upstream body was never read, so nothing
       // sensitive can reach the log, and nothing reaches the visitor at all.
-      logCmsError("assistant:run", `${error.kind}${error.status ? ` ${error.status}` : ""}`);
+      logCmsError(
+        "assistant:run",
+        `${error.kind}${error.status ? ` ${error.status}` : ""}`,
+      );
       const busy =
         error.kind === "rate_limit" ||
         error.kind === "credits" ||

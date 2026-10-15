@@ -165,16 +165,14 @@ export function SitePopup({ config }: { config: SitePopupConfig }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogPortal>
-        <DialogOverlay
-          overlayClassName="z-[60] bg-black/70 supports-backdrop-filter:backdrop-blur-[2px] motion-reduce:animate-none"
-        />
+        <DialogOverlay overlayClassName="z-[60] bg-black/70 supports-backdrop-filter:backdrop-blur-[2px] motion-reduce:animate-none" />
         <DialogContent
           showCloseButton={false}
           className={cn(
             // sm:max-w-[...] overrides the base sm:max-w-sm (same variant, so
             // twMerge keeps ours) — desktop caps at 650px, small screens at
             // 100vw - 2rem. The artwork itself scales proportionally.
-            "z-[60] w-auto max-w-[min(650px,calc(100vw-2rem))] sm:max-w-[min(650px,calc(100vw-2rem))] gap-0",
+            "z-[60] w-auto max-w-[min(650px,calc(100vw-2rem))] gap-0 sm:max-w-[min(650px,calc(100vw-2rem))]",
             "rounded-xl bg-transparent p-0 shadow-none ring-0",
             "motion-reduce:animate-none",
           )}

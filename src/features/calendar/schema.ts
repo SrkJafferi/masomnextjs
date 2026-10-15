@@ -23,20 +23,13 @@ const optionalClockTime = z
     message: 'Use a time like "5:55a" or "1:01p".',
   });
 
-const hijriYear = z.coerce
-  .number({ message: "Enter a Hijri year." })
-  .int()
-  .min(1);
+const hijriYear = z.coerce.number({ message: "Enter a Hijri year." }).int().min(1);
 const hijriMonth = z.coerce
   .number({ message: "Choose a Hijri month." })
   .int()
   .min(1)
   .max(12);
-const hijriDay = z.coerce
-  .number({ message: "Enter a day (1-30)." })
-  .int()
-  .min(1)
-  .max(30);
+const hijriDay = z.coerce.number({ message: "Enter a day (1-30)." }).int().min(1).max(30);
 
 // ---------------------------------------------------------------------------
 // calendar_days — the six published timings (+ imsaak, stored only).
@@ -87,8 +80,7 @@ export type HijriOverrideFormValues = z.infer<typeof hijriOverrideFormSchema>;
 // ---------------------------------------------------------------------------
 const hijriYearOrRecurring = z.preprocess(
   (value) => (value === null || value === "" || value === undefined ? null : value),
-  z
-    .coerce
+  z.coerce
     .number({ message: "Enter a Hijri year or leave blank for every year." })
     .int()
     .min(1)

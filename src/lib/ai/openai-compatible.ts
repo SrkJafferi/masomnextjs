@@ -1,12 +1,7 @@
 import "server-only";
 
 import { AiProviderError, classifyStatus, isAbortError } from "./errors";
-import type {
-  AiCompletion,
-  AiGenerateOptions,
-  AiToolUsePart,
-  AiUsage,
-} from "./types";
+import type { AiCompletion, AiGenerateOptions, AiToolUsePart, AiUsage } from "./types";
 
 /**
  * OpenAI-compatible Chat Completions transport.
@@ -78,13 +73,13 @@ type OpenAiRequestMessage = {
 };
 
 export function toOpenAiMessages(options: AiGenerateOptions): OpenAiRequestMessage[] {
-  const messages: OpenAiRequestMessage[] = [
-    { role: "system", content: options.system },
-  ];
+  const messages: OpenAiRequestMessage[] = [{ role: "system", content: options.system }];
 
   for (const message of options.messages) {
     const text = message.content
-      .filter((part): part is Extract<typeof part, { type: "text" }> => part.type === "text")
+      .filter(
+        (part): part is Extract<typeof part, { type: "text" }> => part.type === "text",
+      )
       .map((part) => part.text)
       .join("\n")
       .trim();
@@ -108,7 +103,10 @@ export function toOpenAiMessages(options: AiGenerateOptions): OpenAiRequestMessa
                 tool_calls: toolUses.map((use) => ({
                   id: use.id,
                   type: "function" as const,
-                  function: { name: use.name, arguments: JSON.stringify(use.input ?? {}) },
+                  function: {
+                    name: use.name,
+                    arguments: JSON.stringify(use.input ?? {}),
+                  },
                 })),
               }
             : {}),

@@ -17,7 +17,10 @@ import type {
 
 import { AdminNextPrayerLive } from "./admin-next-prayer-live";
 
-const SLOT_ICONS: Record<PrayerTimeSlot["key"], ComponentType<SVGProps<SVGSVGElement>>> = {
+const SLOT_ICONS: Record<
+  PrayerTimeSlot["key"],
+  ComponentType<SVGProps<SVGSVGElement>>
+> = {
   fajr: SunriseIcon,
   sunrise: SunIcon,
   zohar: CloudSunIcon,
@@ -119,7 +122,9 @@ export function TodayPrayerCard({
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-white/70">{slot.label}</p>
                       <p className="text-sm font-bold tabular-nums">
-                        {slot.time ?? <span className="font-normal text-white/60">&mdash;</span>}
+                        {slot.time ?? (
+                          <span className="font-normal text-white/60">&mdash;</span>
+                        )}
                       </p>
                     </div>
                   </li>

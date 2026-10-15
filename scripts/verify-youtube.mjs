@@ -119,7 +119,9 @@ rows.sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 
 const live = rows.filter((r) => r.liveStatus === "live");
 const upcoming = rows.filter((r) => r.liveStatus === "upcoming");
-const completed = rows.filter((r) => r.isBroadcast && r.liveStatus !== "live" && r.liveStatus !== "upcoming");
+const completed = rows.filter(
+  (r) => r.isBroadcast && r.liveStatus !== "live" && r.liveStatus !== "upcoming",
+);
 const ordinary = rows.filter((r) => !r.isBroadcast);
 
 function printRows(label, list) {
@@ -129,7 +131,9 @@ function printRows(label, list) {
     return;
   }
   for (const r of list) {
-    console.log(`  [${r.liveStatus}] ${r.videoId}  ${truncate(r.title)}  (${r.publishedAt})`);
+    console.log(
+      `  [${r.liveStatus}] ${r.videoId}  ${truncate(r.title)}  (${r.publishedAt})`,
+    );
   }
 }
 
@@ -142,12 +146,20 @@ console.log("\n== Result (mirrors getYouTubeStreams) ==");
 const featured = live[0] ?? completed[0] ?? upcoming[0] ?? null;
 const isLive = Boolean(live[0]);
 console.log(`isLive:   ${isLive}`);
-console.log(`featured: ${featured ? `${featured.videoId} — ${truncate(featured.title, 70)}` : "null"}`);
-const recentPool = rows.filter((r) => r.isBroadcast && (!featured || r.videoId !== featured.videoId));
+console.log(
+  `featured: ${featured ? `${featured.videoId} — ${truncate(featured.title, 70)}` : "null"}`,
+);
+const recentPool = rows.filter(
+  (r) => r.isBroadcast && (!featured || r.videoId !== featured.videoId),
+);
 console.log(`recent:   ${Math.min(recentPool.length, 9)} stream(s)`);
 
 if (!featured) {
-  console.warn("\nWARNING: no live, completed, or upcoming broadcasts among recent uploads.");
+  console.warn(
+    "\nWARNING: no live, completed, or upcoming broadcasts among recent uploads.",
+  );
 } else {
-  console.log("\nOK: uploads-playlist + videos.list flow verified against the live API (0 search.list calls).");
+  console.log(
+    "\nOK: uploads-playlist + videos.list flow verified against the live API (0 search.list calls).",
+  );
 }

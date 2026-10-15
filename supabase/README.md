@@ -25,6 +25,11 @@ the project root and enter secrets interactively when prompted (never commit
 them):
 
 ```bash
+# 0. This repository does not commit supabase/config.toml. If the CLI reports
+#    that the project is not initialised, create it first (safe to run — it
+#    leaves the existing migrations untouched).
+npx supabase init
+
 # 1. Authenticate the CLI (opens a browser to create/confirm an access token)
 npx supabase login
 

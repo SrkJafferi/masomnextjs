@@ -23,7 +23,7 @@ export function AdminHeader({ onOpenMobileNav }: { onOpenMobileNav: () => void }
     PAGE_LABELS.find(([href]) => pathname.startsWith(href))?.[1] ?? "Dashboard";
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-[#fcfcfc]/90 px-4 backdrop-blur dark:bg-[#121116]/90 md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-[#fcfcfc]/90 px-4 backdrop-blur md:px-6 dark:bg-[#121116]/90">
       <button
         type="button"
         onClick={onOpenMobileNav}

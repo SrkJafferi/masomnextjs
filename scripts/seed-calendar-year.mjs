@@ -122,7 +122,11 @@ function tabularBoundariesOverlapping(year) {
           ? tabularMonthStartDayNumber(hy, hm + 1)
           : tabularMonthStartDayNumber(hy + 1, 1);
       if (next > yearStart && start <= yearEnd) {
-        out.push({ hijri_year: hy, hijri_month: hm, gregorian_start: dayNumberToISO(start) });
+        out.push({
+          hijri_year: hy,
+          hijri_month: hm,
+          gregorian_start: dayNumberToISO(start),
+        });
       }
     }
   }
@@ -153,7 +157,9 @@ async function main() {
       .select("*", { count: "exact", head: true })
       .gte("gregorian_date", `${py}-01-01`)
       .lte("gregorian_date", `${py}-12-31`);
-    console.log(`protected year ${py}: ${count} calendar_days rows (must stay ${EXPECTED_DAYS[py] ?? "365"})`);
+    console.log(
+      `protected year ${py}: ${count} calendar_days rows (must stay ${EXPECTED_DAYS[py] ?? "365"})`,
+    );
   }
 
   // ------------------------------------------------------------------
@@ -161,12 +167,18 @@ async function main() {
   // ------------------------------------------------------------------
   const dates = gregorianDatesOfYear(targetYear);
   if (dates.length !== EXPECTED_DAYS[targetYear]) {
-    throw new Error(`generated ${dates.length} dates for ${targetYear}, expected ${EXPECTED_DAYS[targetYear]}`);
+    throw new Error(
+      `generated ${dates.length} dates for ${targetYear}, expected ${EXPECTED_DAYS[targetYear]}`,
+    );
   }
   const feb29 = `${targetYear}-02-29`;
   const hasFeb29 = dates.includes(feb29);
-  const isLeap = (targetYear % 4 === 0 && targetYear % 100 !== 0) || targetYear % 400 === 0;
-  if (hasFeb29 !== isLeap) throw new Error(`Feb 29 presence (${hasFeb29}) contradicts leap-year math for ${targetYear}`);
+  const isLeap =
+    (targetYear % 4 === 0 && targetYear % 100 !== 0) || targetYear % 400 === 0;
+  if (hasFeb29 !== isLeap)
+    throw new Error(
+      `Feb 29 presence (${hasFeb29}) contradicts leap-year math for ${targetYear}`,
+    );
 
   const dayRows = dates.map((gregorian_date) => ({
     gregorian_date,
@@ -192,7 +204,9 @@ async function main() {
     .upsert(dayRows, { onConflict: "gregorian_date", count: "exact" });
   if (daysError) throw daysError;
 
-  const insertedDays = dayRows.filter((r) => !existingDaySet.has(r.gregorian_date)).length;
+  const insertedDays = dayRows.filter(
+    (r) => !existingDaySet.has(r.gregorian_date),
+  ).length;
   console.log(
     `calendar_days: ${upsertedDays ?? dayRows.length} written (${insertedDays} inserted, ${dayRows.length - insertedDays} updated, prayer timings NULL by design).`,
   );
@@ -206,7 +220,10 @@ async function main() {
     .from("hijri_months")
     .select("hijri_year, hijri_month, gregorian_start");
   const existingByMonth = new Map(
-    (existingMonths ?? []).map((m) => [`${m.hijri_year}-${m.hijri_month}`, m.gregorian_start]),
+    (existingMonths ?? []).map((m) => [
+      `${m.hijri_year}-${m.hijri_month}`,
+      m.gregorian_start,
+    ]),
   );
 
   const missingBoundaries = [];
@@ -218,24 +235,30 @@ async function main() {
     if (existing === undefined) {
       missingBoundaries.push(b);
     } else if (existing !== b.gregorian_start) {
-      boundaryMismatches.push(`${key}: db(verified)=${existing} tabular=${b.gregorian_start} — db left unchanged`);
+      boundaryMismatches.push(
+        `${key}: db(verified)=${existing} tabular=${b.gregorian_start} — db left unchanged`,
+      );
     } else {
       skippedBoundaries += 1;
     }
   }
 
   if (missingBoundaries.length > 0) {
-    const { error, count } = await supabase
-      .from("hijri_months")
-      .insert(missingBoundaries.map((b) => ({ ...b, is_published: true })), { count: "exact" });
+    const { error, count } = await supabase.from("hijri_months").insert(
+      missingBoundaries.map((b) => ({ ...b, is_published: true })),
+      { count: "exact" },
+    );
     if (error) throw error;
     console.log(
       `hijri_months: ${count ?? missingBoundaries.length} inserted, ${skippedBoundaries} already present, ${boundaryMismatches.length} mismatches (reported only).`,
     );
   } else {
-    console.log(`hijri_months: 0 inserted, ${skippedBoundaries} already present, ${boundaryMismatches.length} mismatches.`);
+    console.log(
+      `hijri_months: 0 inserted, ${skippedBoundaries} already present, ${boundaryMismatches.length} mismatches.`,
+    );
   }
-  for (const m of boundaryMismatches) console.warn(`  BOUNDARY DIFFERS from tabular (db wins): ${m}`);
+  for (const m of boundaryMismatches)
+    console.warn(`  BOUNDARY DIFFERS from tabular (db wins): ${m}`);
 
   console.log(
     "boundary sample:",
@@ -271,7 +294,11 @@ async function main() {
     .gte("gregorian_date", `${targetYear}-01-01`)
     .lte("gregorian_date", `${targetYear}-12-31`);
   const { data: feb29Row } = hasFeb29
-    ? await supabase.from("calendar_days").select("gregorian_date").eq("gregorian_date", feb29).maybeSingle()
+    ? await supabase
+        .from("calendar_days")
+        .select("gregorian_date")
+        .eq("gregorian_date", feb29)
+        .maybeSingle()
     : { data: null };
 
   // Weekday spot checks (UTC day-of-week; 0=Sun).
@@ -283,8 +310,12 @@ async function main() {
   ];
 
   console.log("--- verify ---");
-  console.log(`calendar_days ${targetYear}: ${daysNow} (expect ${EXPECTED_DAYS[targetYear]})`);
-  console.log(`Feb 29 ${targetYear}: ${hasFeb29 ? (feb29Row ? "present ✓" : "MISSING ✗") : "n/a (non-leap)"}`);
+  console.log(
+    `calendar_days ${targetYear}: ${daysNow} (expect ${EXPECTED_DAYS[targetYear]})`,
+  );
+  console.log(
+    `Feb 29 ${targetYear}: ${hasFeb29 ? (feb29Row ? "present ✓" : "MISSING ✗") : "n/a (non-leap)"}`,
+  );
   for (const [iso, expect] of weekdayChecks) {
     if (weekday(iso) !== expect) throw new Error(`weekday mismatch on ${iso}`);
   }
@@ -296,13 +327,15 @@ async function main() {
       .select("*", { count: "exact", head: true })
       .gte("gregorian_date", `${py}-01-01`)
       .lte("gregorian_date", `${py}-12-31`);
-    if (count !== 365) throw new Error(`protected year ${py} day count changed: ${count}`);
+    if (count !== 365)
+      throw new Error(`protected year ${py} day count changed: ${count}`);
   }
   const { count: recurringAfter } = await supabase
     .from("calendar_events")
     .select("*", { count: "exact", head: true })
     .is("hijri_year", null);
-  if (recurringAfter !== recurringBefore) throw new Error("canonical recurring event count changed");
+  if (recurringAfter !== recurringBefore)
+    throw new Error("canonical recurring event count changed");
   console.log(
     `protected years intact (2025/2026 = 365 rows each); canonical recurring events unchanged (${recurringAfter}).`,
   );

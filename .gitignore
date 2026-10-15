@@ -23,6 +23,14 @@
 # misc
 .DS_Store
 *.pem
+*.log
+
+# editors / local tooling
+.claude/
+.idea/
+.vscode/
+*.local
+.eslintcache
 
 # debug
 npm-debug.log*
@@ -48,6 +56,9 @@ supabase/**/.temp/
 # freebuff local tooling (logs, preview state, local db)
 .freebuff/
 
+# local assistant workspace data (notes, session state) — never publish
+.workbuddy-ai/
+
 # local backup archives
 masom.zip
 masom.rar
@@ -56,3 +67,8 @@ masomnew.rar
 
 # local database backups
 supabase/backups/
+
+# local database dumps and private exports
+*.dump
+*.sql.gz
+/exports/

@@ -83,10 +83,12 @@ export function DonationForm() {
         <span className="flex size-14 items-center justify-center rounded-full bg-brand-500/10 text-brand-600">
           <CheckCircleIcon className="size-7" aria-hidden="true" />
         </span>
-        <h3 className="mt-5 font-heading text-xl font-bold text-foreground">Thank you.</h3>
+        <h3 className="mt-5 font-heading text-xl font-bold text-foreground">
+          Thank you.
+        </h3>
         <p className="mt-2 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Your donation information has been sent to MASOM. Someone from the community will be in
-          touch if needed.
+          Your donation information has been sent to MASOM. Someone from the community
+          will be in touch if needed.
         </p>
         <Button
           type="button"
@@ -149,7 +151,11 @@ export function DonationForm() {
             {...register("email")}
           />
           {errors.email ? (
-            <p id="donation-email-error" role="alert" className="text-sm text-destructive">
+            <p
+              id="donation-email-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
               {errors.email.message}
             </p>
           ) : null}
@@ -170,7 +176,11 @@ export function DonationForm() {
             {...register("phone")}
           />
           {errors.phone ? (
-            <p id="donation-phone-error" role="alert" className="text-sm text-destructive">
+            <p
+              id="donation-phone-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
               {errors.phone.message}
             </p>
           ) : null}
@@ -234,11 +244,12 @@ export function DonationForm() {
       {/* Purpose */}
       <div className="space-y-2">
         <Label htmlFor="donation-purpose">
-          Donation Purpose <span className="font-normal text-muted-foreground">(optional)</span>
+          Donation Purpose{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <select
           id="donation-purpose"
-          className="h-11 w-full rounded-xl border border-input bg-transparent px-4 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30 md:text-sm"
+          className="h-11 w-full rounded-xl border border-input bg-transparent px-4 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
           aria-invalid={errors.purpose ? true : undefined}
           aria-describedby={errors.purpose ? "donation-purpose-error" : undefined}
           {...register("purpose")}
@@ -251,7 +262,11 @@ export function DonationForm() {
           ))}
         </select>
         {errors.purpose ? (
-          <p id="donation-purpose-error" role="alert" className="text-sm text-destructive">
+          <p
+            id="donation-purpose-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
             {errors.purpose.message}
           </p>
         ) : null}
@@ -259,7 +274,8 @@ export function DonationForm() {
 
       <div className="space-y-2">
         <Label htmlFor="donation-message">
-          Message / Notes <span className="font-normal text-muted-foreground">(optional)</span>
+          Message / Notes{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <Textarea
           id="donation-message"
@@ -271,14 +287,21 @@ export function DonationForm() {
           {...register("message")}
         />
         {errors.message ? (
-          <p id="donation-message-error" role="alert" className="text-sm text-destructive">
+          <p
+            id="donation-message-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
             {errors.message.message}
           </p>
         ) : null}
       </div>
 
       {/* Honeypot — hidden from humans, tempting for bots. */}
-      <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+      <div
+        className="absolute top-auto -left-[9999px] h-px w-px overflow-hidden"
+        aria-hidden="true"
+      >
         <Label htmlFor="donation-company" className="sr-only">
           Company
         </Label>
@@ -311,8 +334,9 @@ export function DonationForm() {
       </Button>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        This form shares your donation information with MASOM by email — no payment is processed
-        on this page. Please use Zelle/Quickpay or regular mail to complete your donation.
+        This form shares your donation information with MASOM by email — no payment is
+        processed on this page. Please use Zelle/Quickpay or regular mail to complete your
+        donation.
       </p>
     </form>
   );

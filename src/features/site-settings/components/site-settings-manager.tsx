@@ -3,12 +3,7 @@
 import { SaveIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import {
-  useCallback,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
@@ -274,12 +269,15 @@ function PopupSection({
               ) : null}
             </div>
             <p className="text-xs text-muted-foreground">
-              JPEG, PNG or WebP · up to 5 MB. Recommended: 1:1 square artwork,
-              650 × 650 px — the artwork contains its own message, so no extra
-              text is added around it.
+              JPEG, PNG or WebP · up to 5 MB. Recommended: 1:1 square artwork, 650 × 650
+              px — the artwork contains its own message, so no extra text is added around
+              it.
             </p>
             {imageState.status === "success" && imageState.message ? (
-              <p role="status" className="text-sm font-medium text-brand-700 dark:text-brand-300">
+              <p
+                role="status"
+                className="dark:text-brand-300 text-sm font-medium text-brand-700"
+              >
                 {imageState.message}
               </p>
             ) : null}
@@ -296,9 +294,7 @@ function PopupSection({
             <select
               id="popup-delay"
               value={values.popup_delay_seconds}
-              onChange={(event) =>
-                set("popup_delay_seconds", Number(event.target.value))
-              }
+              onChange={(event) => set("popup_delay_seconds", Number(event.target.value))}
               disabled={!values.popup_enabled}
               className="w-48 cursor-pointer appearance-none rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-semibold text-foreground shadow-card transition-colors hover:border-brand-400 focus:border-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
             >
@@ -340,7 +336,12 @@ function PopupSection({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => set("popup_display_pages", POPUP_PAGE_OPTIONS.map((o) => o.path))}
+                onClick={() =>
+                  set(
+                    "popup_display_pages",
+                    POPUP_PAGE_OPTIONS.map((o) => o.path),
+                  )
+                }
                 disabled={allSelected}
               >
                 Select All
@@ -393,8 +394,8 @@ function PopupSection({
               disabled={!values.popup_enabled}
             />
             <p className="text-xs text-muted-foreground">
-              Internal route (e.g. /donate) or approved https:// URL. Leave blank
-              for a non-clickable image.
+              Internal route (e.g. /donate) or approved https:// URL. Leave blank for a
+              non-clickable image.
             </p>
           </div>
         </div>
@@ -428,13 +429,10 @@ export function SiteSettingsManager({ settings }: { settings: SiteSettingsFormVa
   // Popup image upload/remove actions persist immediately; this folds their
   // DB-confirmed values into the form so a subsequent Save Settings submits
   // the same state (never a stale local value).
-  const syncPopupFromServer = useCallback(
-    (serverValues: SiteSettingsFormValues) => {
-      latestServerVersionRef.current = serverValues.updated_at;
-      setValues((prev) => ({ ...prev, ...serverValues }));
-    },
-    [],
-  );
+  const syncPopupFromServer = useCallback((serverValues: SiteSettingsFormValues) => {
+    latestServerVersionRef.current = serverValues.updated_at;
+    setValues((prev) => ({ ...prev, ...serverValues }));
+  }, []);
 
   // Adopt genuinely newer server settings (e.g. edited elsewhere / future
   // cross-surface changes). Same-or-older versions are ignored — notably the
@@ -479,7 +477,10 @@ export function SiteSettingsManager({ settings }: { settings: SiteSettingsFormVa
       <div className="space-y-6">
         <section aria-labelledby="homepage-actions-heading" className="space-y-4">
           <div>
-            <h2 id="homepage-actions-heading" className="text-lg font-bold text-foreground">
+            <h2
+              id="homepage-actions-heading"
+              className="text-lg font-bold text-foreground"
+            >
               Homepage Actions
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -669,11 +670,7 @@ export function SiteSettingsManager({ settings }: { settings: SiteSettingsFormVa
           </ActionSection>
         </section>
 
-        <PopupSection
-          values={values}
-          set={set}
-          onSyncFromServer={syncPopupFromServer}
-        />
+        <PopupSection values={values} set={set} onSyncFromServer={syncPopupFromServer} />
 
         <div className="flex items-center gap-4">
           <Button type="button" onClick={handleSave} disabled={isPending}>
@@ -694,13 +691,17 @@ export function SiteSettingsManager({ settings }: { settings: SiteSettingsFormVa
             <p
               role="status"
               aria-live="polite"
-              className="text-sm font-medium text-brand-700 dark:text-brand-300"
+              className="dark:text-brand-300 text-sm font-medium text-brand-700"
             >
               {saveState.message}
             </p>
           ) : null}
           {saveState.status === "error" && saveState.message ? (
-            <p role="alert" aria-live="assertive" className="text-sm font-medium text-destructive">
+            <p
+              role="alert"
+              aria-live="assertive"
+              className="text-sm font-medium text-destructive"
+            >
               {saveState.message}
             </p>
           ) : null}

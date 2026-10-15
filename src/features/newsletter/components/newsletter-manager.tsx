@@ -43,7 +43,7 @@ function SubscriberRow({ subscriber }: { subscriber: NewsletterSubscriber }) {
       <TableCell className="text-muted-foreground">
         {subscriber.consent ? "Yes" : "No"}
       </TableCell>
-      <TableCell className="capitalize text-muted-foreground">
+      <TableCell className="text-muted-foreground capitalize">
         {subscriber.source}
       </TableCell>
       <TableCell className="whitespace-nowrap text-muted-foreground">
@@ -56,7 +56,11 @@ function SubscriberRow({ subscriber }: { subscriber: NewsletterSubscriber }) {
       <TableCell className="w-36">
         <form action={formAction}>
           <input type="hidden" name="id" value={subscriber.id} />
-          <input type="hidden" name="status" value={active ? "unsubscribed" : "subscribed"} />
+          <input
+            type="hidden"
+            name="status"
+            value={active ? "unsubscribed" : "subscribed"}
+          />
           <SubmitButton
             variant="outline"
             size="sm"
@@ -136,9 +140,7 @@ export function NewsletterManager({
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            No subscribers match “{query}”.
-          </p>
+          <p className="text-sm text-muted-foreground">No subscribers match “{query}”.</p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border/60 bg-card">

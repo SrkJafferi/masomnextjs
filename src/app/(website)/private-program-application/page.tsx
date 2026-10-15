@@ -74,8 +74,8 @@ export default function PrivateProgramApplicationPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70">
               Use this form to request the use of MASOM facilities for a private program.
-              Please complete every required section and review the MASOM guidelines before
-              submitting.
+              Please complete every required section and review the MASOM guidelines
+              before submitting.
             </p>
             <p className="mt-6 rounded-full border border-white/25 bg-white/10 px-5 py-2 text-xs leading-relaxed font-semibold tracking-wide text-white/90">
               Submitting this application does not automatically confirm or reserve the

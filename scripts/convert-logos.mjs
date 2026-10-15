@@ -20,5 +20,7 @@ for (const job of jobs) {
   const to = join(root, job.to);
   const info = await sharp(from).png().toFile(to);
   const meta = await sharp(to).metadata();
-  console.log(`${job.from} -> ${job.to}: ${info.size} bytes, ${meta.width}x${meta.height}`);
+  console.log(
+    `${job.from} -> ${job.to}: ${info.size} bytes, ${meta.width}x${meta.height}`,
+  );
 }

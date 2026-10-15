@@ -14,7 +14,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 
 import type { HeroBanner } from "@/features/banners/types";
-import { DEFAULT_HERO_DESCRIPTION, HERO_DEFAULTS } from "@/features/home/data/hero-slides";
+import {
+  DEFAULT_HERO_DESCRIPTION,
+  HERO_DEFAULTS,
+} from "@/features/home/data/hero-slides";
 import { cn } from "@/lib/utils";
 
 const AUTOPLAY_MS = 7000;
@@ -86,14 +89,12 @@ export function HeroSlider({ slides }: HeroSliderProps) {
   const description =
     activeSlide == null
       ? DEFAULT_HERO_DESCRIPTION
-      : (activeSlide.description?.trim() || null);
+      : activeSlide.description?.trim() || null;
   // Per-banner eyebrow and CTA buttons. Null (intentionally empty/hidden)
   // renders nothing — no element, no decorative line, no wrapper gap. The
   // approved defaults apply only when no CMS slide data exists at all.
   const eyebrow =
-    activeSlide == null
-      ? HERO_DEFAULTS.eyebrow
-      : (activeSlide.eyebrow?.trim() || null);
+    activeSlide == null ? HERO_DEFAULTS.eyebrow : activeSlide.eyebrow?.trim() || null;
   const primaryCta =
     activeSlide == null ? HERO_DEFAULTS.primaryCta : activeSlide.primaryCta;
   const secondaryCta =
@@ -135,7 +136,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                 }}
               >
                 {failed.has(slide.id) ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-700 via-brand-800 to-ink-900">
+                  <div className="via-brand-800 absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-700 to-ink-900">
                     <p className="max-w-md px-6 text-center text-lg font-medium text-white/90 sm:text-xl">
                       {slide.alt || "MASOM"}
                     </p>
@@ -208,15 +209,12 @@ export function HeroSlider({ slides }: HeroSliderProps) {
             <div className="max-w-xl pb-16 sm:max-w-2xl sm:pb-20">
               {eyebrow ? (
                 <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.22em] text-sand-400 uppercase sm:text-sm">
-                  <span
-                    aria-hidden="true"
-                    className="h-px w-8 bg-sand-400/80 sm:w-10"
-                  />
+                  <span aria-hidden="true" className="h-px w-8 bg-sand-400/80 sm:w-10" />
                   {eyebrow}
                 </p>
               ) : null}
               {showHeading ? (
-                <h1 className="mt-4 text-balance text-3xl leading-[1.12] font-bold text-white sm:text-4xl lg:text-5xl xl:text-[3.35rem]">
+                <h1 className="mt-4 text-3xl leading-[1.12] font-bold text-balance text-white sm:text-4xl lg:text-5xl xl:text-[3.35rem]">
                   {headline}
                 </h1>
               ) : null}
@@ -258,7 +256,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
               type="button"
               onClick={goPrev}
               aria-label="Previous slide"
-              className="absolute top-1/2 left-3 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/20 active:scale-95 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none sm:left-6 sm:size-11"
+              className="absolute top-1/2 left-3 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none active:scale-95 sm:left-6 sm:size-11"
             >
               <ChevronLeftIcon className="size-5 sm:size-6" />
             </button>
@@ -266,7 +264,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
               type="button"
               onClick={goNext}
               aria-label="Next slide"
-              className="absolute top-1/2 right-3 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/20 active:scale-95 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none sm:right-6 sm:size-11"
+              className="absolute top-1/2 right-3 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none active:scale-95 sm:right-6 sm:size-11"
             >
               <ChevronRightIcon className="size-5 sm:size-6" />
             </button>

@@ -250,28 +250,30 @@ export default function OurMembersPage() {
                 <span className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.22em] text-brand-400 uppercase">
                   <span className="h-px w-7 bg-current opacity-50" aria-hidden="true" />
                   MASOM Committee
-                  <span className="hidden h-px w-7 bg-current opacity-50 sm:block" aria-hidden="true" />
+                  <span
+                    className="hidden h-px w-7 bg-current opacity-50 sm:block"
+                    aria-hidden="true"
+                  />
                 </span>
                 <h1 className="mt-4 font-heading text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
                   Our Executive Committee
                 </h1>
                 <p className="mt-5 text-base leading-relaxed text-white/80 sm:text-lg">
-                  Meet the dedicated members who help guide MASOM&rsquo;s
-                  operations, programs, and community initiatives.
+                  Meet the dedicated members who help guide MASOM&rsquo;s operations,
+                  programs, and community initiatives.
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-white/60 sm:text-base">
-                  We have an organized Executive Committee to serve MASOM and to
-                  maintain and keep the smooth operation of all MASOM events and
-                  activities. Please do not hesitate to contact us for more
-                  information or if you have any suggestions.
+                  We have an organized Executive Committee to serve MASOM and to maintain
+                  and keep the smooth operation of all MASOM events and activities. Please
+                  do not hesitate to contact us for more information or if you have any
+                  suggestions.
                 </p>
               </div>
 
               {/* Hero quote */}
               <blockquote className="mx-auto max-w-xs text-center lg:mx-0 lg:max-w-sm lg:text-right">
                 <p className="font-heading text-lg leading-relaxed text-white italic lg:text-xl">
-                  &ldquo;Service to the community is service to Allah
-                  (SWT).&rdquo;
+                  &ldquo;Service to the community is service to Allah (SWT).&rdquo;
                 </p>
                 <span
                   className="mt-4 block h-0.5 w-16 rounded-full bg-brand-400 lg:ml-auto"
@@ -432,7 +434,7 @@ export default function OurMembersPage() {
                             </span>
                           </>
                         ) : (
-                          <span className="before:mr-2 before:content-['•'] before:text-brand-500/70">
+                          <span className="before:mr-2 before:text-brand-500/70 before:content-['•']">
                             {member.name}
                           </span>
                         )}
@@ -460,7 +462,7 @@ export default function OurMembersPage() {
                   className="object-cover"
                 />
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-ink-900/50 to-brand-900/20 lg:bg-gradient-to-r"
+                  className="to-brand-900/20 absolute inset-0 bg-gradient-to-t from-ink-900/50 lg:bg-gradient-to-r"
                   aria-hidden="true"
                 />
               </div>

@@ -96,7 +96,11 @@ function apiUrl(path: string, params: Record<string, string>): string {
  * Single outbound API call: JSON, timeout-guarded, key sent via header (never
  * the URL), and the URL itself never logged.
  */
-async function callYouTube<T>(url: string, apiKey: string, revalidateSeconds: number): Promise<T> {
+async function callYouTube<T>(
+  url: string,
+  apiKey: string,
+  revalidateSeconds: number,
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), YOUTUBE_REQUEST_TIMEOUT_MS);
   try {
@@ -360,7 +364,13 @@ async function loadRecentStreams(apiKey: string): Promise<YouTubeStream[]> {
 function pickThumbnail(thumbs: YouTubeThumbnails | undefined): string | null {
   if (!thumbs) return null;
   // `maxres` is not always present; fall back through the available sizes.
-  const sizes = [thumbs.maxres, thumbs.standard, thumbs.high, thumbs.medium, thumbs.default];
+  const sizes = [
+    thumbs.maxres,
+    thumbs.standard,
+    thumbs.high,
+    thumbs.medium,
+    thumbs.default,
+  ];
   for (const size of sizes) {
     if (size?.url) return size.url;
   }
@@ -413,7 +423,9 @@ export async function getYouTubeStreams(): Promise<YouTubeStreamsResult> {
 
   const liveStreams = uniqueById(liveData ?? []).filter((s) => s.liveStatus === "live");
   const recentStreams = uniqueById(recentData ?? []);
-  const upcomingStreams = uniqueById(liveData ?? []).filter((s) => s.liveStatus === "upcoming");
+  const upcomingStreams = uniqueById(liveData ?? []).filter(
+    (s) => s.liveStatus === "upcoming",
+  );
 
   // Feature an active live broadcast when present.
   if (liveStreams.length > 0) {

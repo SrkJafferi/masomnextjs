@@ -1,9 +1,4 @@
-import {
-  CalendarDaysIcon,
-  CalendarIcon,
-  ImageIcon,
-  MegaphoneIcon,
-} from "lucide-react";
+import { CalendarDaysIcon, CalendarIcon, ImageIcon, MegaphoneIcon } from "lucide-react";
 
 import { CmsInfoStrip } from "@/components/admin/admin-cms-info-strip";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
@@ -17,10 +12,7 @@ import { RecentLoginCard } from "@/components/admin/recent-login-card";
 import { TodayPrayerCard } from "@/components/admin/today-prayer-card";
 import { getAnnouncementCounts } from "@/features/announcements/queries";
 import { getBannerCounts } from "@/features/banners/queries";
-import {
-  getCalendarEventCounts,
-  getTodayTimings,
-} from "@/features/calendar/queries";
+import { getCalendarEventCounts, getTodayTimings } from "@/features/calendar/queries";
 import { getProgramCounts } from "@/features/programs/queries";
 import { requireAdmin } from "@/features/auth/guard";
 import { getNextPrayerCandidates } from "@/features/prayer-calendar/lib/next-prayer";
@@ -53,7 +45,7 @@ function DateHijriBadge({
           {gregorianDate}
         </p>
         {hijriDate ? (
-          <p className="mt-0.5 text-xs leading-tight font-medium text-brand-700 dark:text-brand-300">
+          <p className="dark:text-brand-300 mt-0.5 text-xs leading-tight font-medium text-brand-700">
             {hijriDate}
           </p>
         ) : null}
@@ -132,10 +124,7 @@ export default async function AdminDashboardPage() {
         title="Dashboard"
         description="Manage your community, all in one place."
       >
-        <DateHijriBadge
-          gregorianDate={today.gregorianDate}
-          hijriDate={today.hijriDate}
-        />
+        <DateHijriBadge gregorianDate={today.gregorianDate} hijriDate={today.hijriDate} />
         <CreateNewDropdown />
       </AdminPageHeader>
 

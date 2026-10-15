@@ -35,7 +35,10 @@ function createCachedPublicFetch(tags?: string[]) {
 const defaultFetch = createCachedPublicFetch();
 
 /** Always-network fetch — never served from Next's Data Cache. */
-async function noStoreFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+async function noStoreFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> {
   return fetch(input, { ...init, cache: "no-store" });
 }
 

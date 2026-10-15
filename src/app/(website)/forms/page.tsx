@@ -1,4 +1,9 @@
-import { ArrowRightIcon, DownloadIcon, ExternalLinkIcon, FileTextIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+} from "lucide-react";
 import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
@@ -160,8 +165,8 @@ export default function FormsPage() {
 
           <Reveal delay={0.15} className="mt-10">
             <p className="mx-auto max-w-xl text-center text-sm leading-relaxed text-muted-foreground">
-              Need a printed copy or have questions about a form? Please contact the Secretary of
-              MASOM at{" "}
+              Need a printed copy or have questions about a form? Please contact the
+              Secretary of MASOM at{" "}
               <a
                 href="mailto:secretary@masom.com"
                 className="font-semibold text-brand-600 transition-colors hover:text-brand-500"

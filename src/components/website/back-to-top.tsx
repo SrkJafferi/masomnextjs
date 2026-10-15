@@ -19,7 +19,8 @@ export function BackToTop() {
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(motionQuery.matches);
-    const onMotionChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    const onMotionChange = (event: MediaQueryListEvent) =>
+      setReducedMotion(event.matches);
     motionQuery.addEventListener("change", onMotionChange);
 
     let frame = 0;

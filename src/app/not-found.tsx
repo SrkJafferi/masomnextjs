@@ -13,8 +13,8 @@ export default function NotFound() {
         <p className="text-xs font-bold tracking-[0.3em] text-brand-400 uppercase">404</p>
         <h1 className="text-3xl font-bold text-white sm:text-4xl">Page not found</h1>
         <p className="max-w-md text-sm leading-relaxed text-white/60">
-          The page you are looking for does not exist or has been moved. Let&apos;s get you back
-          to the {siteConfig.name} homepage.
+          The page you are looking for does not exist or has been moved. Let&apos;s get
+          you back to the {siteConfig.name} homepage.
         </p>
       </div>
 

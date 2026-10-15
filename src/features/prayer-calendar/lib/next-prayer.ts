@@ -3,7 +3,10 @@ import "server-only";
 import type { CalendarDayRow } from "@/features/calendar/types";
 import { logCmsError } from "@/lib/cms/logging";
 import { createSupabaseCalendarClient } from "@/lib/supabase/public";
-import type { NextPrayerCandidate, PrayerTimeKey } from "@/features/prayer-calendar/types";
+import type {
+  NextPrayerCandidate,
+  PrayerTimeKey,
+} from "@/features/prayer-calendar/types";
 
 // ---------------------------------------------------------------------------
 // Next Prayer card data.
@@ -43,7 +46,11 @@ function chicagoDateISO(deltaDays: number): string {
   }).format(new Date());
   const [year, month, day] = today.split("-").map(Number);
   const shifted = new Date(Date.UTC(year, month - 1, day + deltaDays));
-  return isoDate(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate());
+  return isoDate(
+    shifted.getUTCFullYear(),
+    shifted.getUTCMonth() + 1,
+    shifted.getUTCDate(),
+  );
 }
 
 /** Parses a stored time like "12:55p" / "4:31a" into 24h minutes of the day. */
@@ -143,10 +150,10 @@ export async function getNextPrayerCandidates(): Promise<NextPrayerCandidate[]> 
 
     if (error) throw error;
 
-    const rows = (data as Pick<
-      CalendarDayRow,
-      "gregorian_date" | "fajr" | "zohar" | "maghrib"
-    >[] | null) ?? [];
+    const rows =
+      (data as
+        Pick<CalendarDayRow, "gregorian_date" | "fajr" | "zohar" | "maghrib">[] | null) ??
+      [];
     const byDate = new Map(rows.map((row) => [row.gregorian_date, row] as const));
 
     const candidates: NextPrayerCandidate[] = [];
@@ -159,7 +166,13 @@ export async function getNextPrayerCandidates(): Promise<NextPrayerCandidate[]> 
         if (!raw) continue;
         const target = chicagoEpochFor(dateISO, raw);
         if (target === null) continue;
-        candidates.push({ dateISO, dateLabel, name, time: formatStoredTime(raw), target });
+        candidates.push({
+          dateISO,
+          dateLabel,
+          name,
+          time: formatStoredTime(raw),
+          target,
+        });
       }
     }
     return candidates;

@@ -53,7 +53,10 @@ export function NewsletterSignup() {
   return (
     <form action={formAction} className="mx-auto w-full max-w-xl">
       {/* Honeypot — hidden from humans, tempting for bots (donation-form pattern). */}
-      <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+      <div
+        className="absolute top-auto -left-[9999px] h-px w-px overflow-hidden"
+        aria-hidden="true"
+      >
         <label htmlFor={`${emailId}-company`} className="sr-only">
           Company
         </label>

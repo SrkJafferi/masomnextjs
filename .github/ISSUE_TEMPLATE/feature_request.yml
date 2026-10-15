@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest an idea or improvement for the platform
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Before opening this, please skim the **Roadmap** section in the [README](https://github.com/SrkJafferi/masonredesign#roadmap) — it may already be planned.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What problem are you trying to solve, and who is it for? Describe the situation rather than jumping straight to a solution.
+      placeholder: "As a ... I want to ... because ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed approach
+      description: How do you imagine this working? Sketches, route names, or schema ideas are welcome but optional.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other approaches you considered, and why you prefer the one above. Include workarounds you are using today.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the platform does this touch?
+      options:
+        - Public website
+        - Admin / CMS
+        - Supabase (schema, RLS, storage)
+        - Accessibility
+        - Developer experience / tooling
+        - Documentation
+        - Other / not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else — related issues, links, or how other organizations solve this.
+    validations:
+      required: false

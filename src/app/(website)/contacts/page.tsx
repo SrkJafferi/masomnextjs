@@ -73,8 +73,8 @@ export default function ContactsPage() {
                   Get in Touch
                 </h2>
                 <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
-                  We&apos;d love to hear from you — reach out for questions, suggestions or more
-                  information.
+                  We&apos;d love to hear from you — reach out for questions, suggestions
+                  or more information.
                 </p>
               </Reveal>
 
@@ -138,7 +138,9 @@ export default function ContactsPage() {
               </Reveal>
 
               <Reveal delay={0.1} className="mt-12">
-                <h2 className="text-2xl font-bold text-foreground sm:text-3xl">Contact Form</h2>
+                <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+                  Contact Form
+                </h2>
                 <ContactForm />
               </Reveal>
             </div>
@@ -146,7 +148,9 @@ export default function ContactsPage() {
             {/* RIGHT: map */}
             <Reveal delay={0.12}>
               <div className="lg:sticky lg:top-8">
-                <h2 className="text-2xl font-bold text-foreground sm:text-3xl">Find Us</h2>
+                <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+                  Find Us
+                </h2>
                 <div className="relative mt-6 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-card">
                   <iframe
                     src={contact.address.mapEmbedUrl}
@@ -159,7 +163,9 @@ export default function ContactsPage() {
 
                   {/* Floating location card */}
                   <div className="absolute right-4 bottom-4 left-4 rounded-2xl border border-border/60 bg-background/95 p-5 shadow-elevated backdrop-blur-sm">
-                    <p className="font-heading text-base font-bold text-foreground">MASOM</p>
+                    <p className="font-heading text-base font-bold text-foreground">
+                      MASOM
+                    </p>
                     <address className="mt-1 not-italic">
                       <p className="text-sm leading-relaxed text-muted-foreground">
                         {contact.address.lines[0]}

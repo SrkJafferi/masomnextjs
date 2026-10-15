@@ -38,7 +38,7 @@ function ContactCardShell({
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className={`group relative flex h-full flex-col gap-5 overflow-hidden rounded-3xl border border-border/60 bg-card p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-elevated sm:p-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${className ?? ""}`}
+      className={`group relative flex h-full flex-col gap-5 overflow-hidden rounded-3xl border border-border/60 bg-card p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-elevated focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:p-8 ${className ?? ""}`}
     >
       {children}
     </a>
@@ -97,8 +97,7 @@ export function StayInTouch() {
                   Stay in Touch
                 </h2>
                 <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-                  Questions, visits, community updates — we&rsquo;re here to
-                  help.
+                  Questions, visits, community updates — we&rsquo;re here to help.
                 </p>
 
                 {/* Small refined teal accent */}
@@ -142,8 +141,7 @@ export function StayInTouch() {
                   </div>
                 </div>
                 <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  Find MASOM Imambargah in Chicago and view directions on the
-                  map below.
+                  Find MASOM Imambargah in Chicago and view directions on the map below.
                 </p>
                 <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600">
                   View Map

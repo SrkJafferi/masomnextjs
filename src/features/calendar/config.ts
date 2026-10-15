@@ -76,9 +76,7 @@ export const adminCalendarYear = calendarYear;
  * The public year dropdown is generated from this list — adding a year to the
  * public site is a data task, not a UI change.
  */
-export const supportedCalendarYears = [
-  2023, 2024, 2025, 2026, 2027, 2028, 2029,
-] as const;
+export const supportedCalendarYears = [2023, 2024, 2025, 2026, 2027, 2028, 2029] as const;
 
 /**
  * Years whose calendar_days rows carry prayer timings. 2025/2026 are the

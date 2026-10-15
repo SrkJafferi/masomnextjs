@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  DownloadIcon,
-  EyeIcon,
-  ReplyIcon,
-} from "lucide-react";
+import { DownloadIcon, EyeIcon, ReplyIcon } from "lucide-react";
 import { useMemo, useState, useActionState } from "react";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
@@ -61,7 +57,8 @@ function StatusPill({ status }: { status: ContactStatus }) {
   const styles: Record<ContactStatus, string> = {
     new: "bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300",
     read: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-    replied: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+    replied:
+      "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
     archived: "bg-muted text-muted-foreground",
   };
   return (
@@ -105,10 +102,7 @@ function MessageDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog
-      open={submission !== null}
-      onOpenChange={(open) => (open ? null : onClose())}
-    >
+    <Dialog open={submission !== null} onOpenChange={(open) => (open ? null : onClose())}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Message from {submission?.name}</DialogTitle>
@@ -126,7 +120,7 @@ function MessageDialog({
               <dd>
                 <a
                   href={`mailto:${submission.email}`}
-                  className="break-all font-medium text-brand-600 hover:text-brand-500"
+                  className="font-medium break-all text-brand-600 hover:text-brand-500"
                 >
                   {submission.email}
                 </a>
@@ -136,7 +130,7 @@ function MessageDialog({
                 <StatusPill status={submission.status} />
               </dd>
               <dt className="font-semibold text-muted-foreground">Source</dt>
-              <dd className="capitalize text-muted-foreground">{submission.source}</dd>
+              <dd className="text-muted-foreground capitalize">{submission.source}</dd>
               <dt className="font-semibold text-muted-foreground">Submitted</dt>
               <dd className="text-muted-foreground">
                 {formatDateTime(submission.submitted_at)}
@@ -144,7 +138,9 @@ function MessageDialog({
             </dl>
 
             <div>
-              <p className="mb-1.5 text-sm font-semibold text-muted-foreground">Message</p>
+              <p className="mb-1.5 text-sm font-semibold text-muted-foreground">
+                Message
+              </p>
               <div className="max-h-64 overflow-y-auto rounded-xl border border-border/60 bg-muted/30 p-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
                 {submission.message}
               </div>
@@ -156,7 +152,9 @@ function MessageDialog({
           {submission ? (
             <>
               <Button variant="outline" size="sm" asChild>
-                <a href={`mailto:${submission.email}?subject=Re: Your MASOM website message`}>
+                <a
+                  href={`mailto:${submission.email}?subject=Re: Your MASOM website message`}
+                >
                   <ReplyIcon className="size-4" />
                   Reply by Email
                 </a>
@@ -296,7 +294,7 @@ export function ContactMessageManager({
                       {submission.message}
                     </p>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                  <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
                     {new Date(submission.submitted_at).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "short",

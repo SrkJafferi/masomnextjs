@@ -9,13 +9,7 @@ export const DIAGNOSTIC_AREA_PROGRAMS = "programs";
 
 /** Failure stages for a Program mutation, in execution order. */
 export type ProgramMutationStage =
-  | "auth"
-  | "validation"
-  | "stale"
-  | "upload"
-  | "database"
-  | "revalidation"
-  | "unknown";
+  "auth" | "validation" | "stale" | "upload" | "database" | "revalidation" | "unknown";
 
 /**
  * Short-lived, human-reportable correlation id (PRG-A1B2C3).

@@ -84,7 +84,10 @@ export async function subscribeNewsletter(
         .eq("id", existing.id);
       if (updateError) throw updateError;
 
-      return { status: "success", message: "Thank you for subscribing to MASOM updates." };
+      return {
+        status: "success",
+        message: "Thank you for subscribing to MASOM updates.",
+      };
     }
 
     // Brand-new subscriber. If a concurrent request inserts the same email

@@ -13,11 +13,12 @@ import {
 } from "@/lib/media/storage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import { normalizePopupPages, normalizeWhatsappPhone, siteSettingsSchema } from "./schema";
-import type {
-  SiteSettingsActionResult,
-  SiteSettingsFormValues,
-} from "./types";
+import {
+  normalizePopupPages,
+  normalizeWhatsappPhone,
+  siteSettingsSchema,
+} from "./schema";
+import type { SiteSettingsActionResult, SiteSettingsFormValues } from "./types";
 
 /** Server-action input: booleans are explicit, never FormData-inferred. */
 export type SiteSettingsPayload = Omit<SiteSettingsFormValues, "updated_at">;
@@ -176,7 +177,10 @@ export async function updateSiteSettings(
 }
 
 /** Exported for the admin form's live normalization hint. */
-export async function previewWhatsappLink(phone: string, message: string): Promise<string> {
+export async function previewWhatsappLink(
+  phone: string,
+  message: string,
+): Promise<string> {
   const digits = normalizeWhatsappPhone(phone);
   return `https://wa.me/${digits}?${new URLSearchParams({ text: message })}`;
 }
@@ -236,12 +240,19 @@ export async function uploadPopupImage(
     // Roll back the just-uploaded orphan so storage stays clean.
     await deleteImage(POPUP_BUCKET, upload.path);
     logCmsError("site-settings:uploadPopupImage", error);
-    return { status: "error", message: "Could not save the popup image. Please try again." };
+    return {
+      status: "error",
+      message: "Could not save the popup image. Please try again.",
+    };
   }
 
   // Replace the previous object only after the DB update landed. Absolute
   // https URLs (and local /public paths) have no storage object to remove.
-  if (previousPath && !/^https?:\/\//.test(previousPath) && !previousPath.startsWith("/")) {
+  if (
+    previousPath &&
+    !/^https?:\/\//.test(previousPath) &&
+    !previousPath.startsWith("/")
+  ) {
     await deleteImage(POPUP_BUCKET, previousPath);
   }
 
@@ -279,14 +290,26 @@ export async function removePopupImage(): Promise<PopupImageActionResult> {
 
   if (error) {
     logCmsError("site-settings:removePopupImage", error);
-    return { status: "error", message: "Could not remove the popup image. Please try again." };
+    return {
+      status: "error",
+      message: "Could not remove the popup image. Please try again.",
+    };
   }
 
-  if (previousPath && !/^https?:\/\//.test(previousPath) && !previousPath.startsWith("/")) {
+  if (
+    previousPath &&
+    !/^https?:\/\//.test(previousPath) &&
+    !previousPath.startsWith("/")
+  ) {
     await deleteImage(POPUP_BUCKET, previousPath);
   }
 
   await logAdminActivity("settings", "updated", "main", "Removed website popup image");
   revalidatePath("/", "layout");
-  return { status: "success", message: "Popup image removed.", path: "", previewUrl: null };
+  return {
+    status: "success",
+    message: "Popup image removed.",
+    path: "",
+    previewUrl: null,
+  };
 }

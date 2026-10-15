@@ -90,9 +90,7 @@ export function getContactEmailConfig(): ContactEmailConfig | null {
   const from = process.env.RESEND_FROM_EMAIL?.trim() ?? "";
   // Recipient for contact-form notifications. Falls back to the secretary
   // inbox (the address published on the MASOM contact page).
-  const to =
-    process.env.CONTACT_NOTIFICATION_EMAIL?.trim() ||
-    "secretary@masom.com";
+  const to = process.env.CONTACT_NOTIFICATION_EMAIL?.trim() || "secretary@masom.com";
 
   if (!apiKey || !from) return null;
 
@@ -146,7 +144,8 @@ export function getDonationEmailConfig(): DonationEmailConfig | null {
 
   // Opt-out flag: the auto-reply is on unless explicitly disabled, so MASOM
   // can turn it off at deploy time without a code change.
-  const autoReplyRaw = process.env.DONATION_AUTO_REPLY_ENABLED?.trim().toLowerCase() ?? "";
+  const autoReplyRaw =
+    process.env.DONATION_AUTO_REPLY_ENABLED?.trim().toLowerCase() ?? "";
   const autoReplyEnabled = !FALSEY_VALUES.has(autoReplyRaw);
 
   return { apiKey, from, to, autoReplyEnabled };

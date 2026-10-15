@@ -51,7 +51,8 @@ const STATUS_FILTERS: Array<{ value: "all" | DonationIntentStatus; label: string
 
 const STATUS_STYLES: Record<DonationIntentStatus, string> = {
   registered: "bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300",
-  awaiting_payment: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+  awaiting_payment:
+    "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
   reviewed: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
   archived: "bg-muted text-muted-foreground",
 };
@@ -116,8 +117,8 @@ function IntentDialog({
         <DialogHeader>
           <DialogTitle>Donation entry from {intent?.name}</DialogTitle>
           <DialogDescription>
-            A registered intention to donate. No payment has been processed or verified
-            by the website.
+            A registered intention to donate. No payment has been processed or verified by
+            the website.
           </DialogDescription>
         </DialogHeader>
 
@@ -130,7 +131,7 @@ function IntentDialog({
               <dd>
                 <a
                   href={`mailto:${intent.email}`}
-                  className="break-all font-medium text-brand-600 hover:text-brand-500"
+                  className="font-medium break-all text-brand-600 hover:text-brand-500"
                 >
                   {intent.email}
                 </a>
@@ -159,7 +160,9 @@ function IntentDialog({
                 {DONATION_INTENT_SOURCE_LABELS[intent.source] ?? intent.source}
               </dd>
               <dt className="font-semibold text-muted-foreground">Submitted</dt>
-              <dd className="text-muted-foreground">{formatDateTime(intent.submitted_at)}</dd>
+              <dd className="text-muted-foreground">
+                {formatDateTime(intent.submitted_at)}
+              </dd>
             </dl>
 
             {intent.note ? (
@@ -244,7 +247,11 @@ export function DonationIntentManager({ intents }: { intents: DonationIntent[] }
           aria-label="Search donation entries"
           className="max-w-sm"
         />
-        <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label="Filter by status"
+          className="flex flex-wrap gap-1.5"
+        >
           {STATUS_FILTERS.map((filter) => {
             const active = statusFilter === filter.value;
             return (
@@ -296,11 +303,13 @@ export function DonationIntentManager({ intents }: { intents: DonationIntent[] }
             <TableBody>
               {filtered.map((intent) => (
                 <TableRow key={intent.id}>
-                  <TableCell className="font-medium text-foreground">{intent.name}</TableCell>
+                  <TableCell className="font-medium text-foreground">
+                    {intent.name}
+                  </TableCell>
                   <TableCell className="max-w-48 truncate text-muted-foreground">
                     {intent.email}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap tabular-nums text-foreground">
+                  <TableCell className="whitespace-nowrap text-foreground tabular-nums">
                     {formatAmount(intent.amount)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
@@ -309,7 +318,7 @@ export function DonationIntentManager({ intents }: { intents: DonationIntent[] }
                   <TableCell className="text-xs text-muted-foreground">
                     {DONATION_INTENT_SOURCE_LABELS[intent.source] ?? intent.source}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                  <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
                     {new Date(intent.submitted_at).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "short",

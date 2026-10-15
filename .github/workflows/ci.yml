@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: CI only reads the repository.
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same ref instead of piling them up.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Matches the version the project is developed against and satisfies
+          # package.json "engines": { "node": ">=20.9.0" }.
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+# Why `npm run build` is not part of this workflow:
+#
+# The production build prerenders the admin routes, which read Supabase during
+# prerender. Without a configured Supabase project those pages fail to export and
+# the build exits non-zero — so a build job here would be permanently red unless
+# real credentials were added to the workflow.
+#
+# Secrets do not belong in CI for a public repository, and placeholder values do
+# not work: a syntactically valid but unreachable Supabase URL fails at prerender
+# just like a missing one. The build is therefore verified where Supabase is
+# actually configured — locally with `.env.local`, and on Vercel at deploy time —
+# while this workflow stays deterministic and green for every contributor.
+#
+# If you want build coverage in CI, run it against a throwaway Supabase project
+# whose credentials are stored as encrypted repository secrets, and add the step
+# here. Do not commit credentials or use production ones.

@@ -20,7 +20,9 @@ export function HeaderScroll({ children }: { children: React.ReactNode }) {
     let frame = 0;
     const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setScrolled(window.scrollY > SCROLL_TRIGGER_PX));
+      frame = requestAnimationFrame(() =>
+        setScrolled(window.scrollY > SCROLL_TRIGGER_PX),
+      );
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

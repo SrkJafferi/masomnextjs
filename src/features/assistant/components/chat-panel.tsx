@@ -183,10 +183,10 @@ export function ChatPanel({
       onKeyDownCapture={onKeyDownCapture}
       className={cn(
         "fixed z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-elevated",
-        "inset-x-4 bottom-4 top-16",
+        "inset-x-4 top-16 bottom-4",
         "sm:inset-x-auto sm:top-auto sm:right-5 sm:bottom-[calc(8.5rem+env(safe-area-inset-bottom))]",
         "sm:h-[min(32rem,calc(100vh-14rem))] sm:w-[23rem]",
-        "animate-in fade-in-0 slide-in-from-bottom-4 duration-200 motion-reduce:animate-none",
+        "animate-in duration-200 fade-in-0 slide-in-from-bottom-4 motion-reduce:animate-none",
       )}
     >
       {/* Header */}
@@ -301,7 +301,8 @@ export function ChatPanel({
             "text-sm text-foreground placeholder:text-ink-500/60",
             "focus-visible:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-400/40 focus-visible:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-60",
-            tooLong && "border-danger focus-visible:border-danger focus-visible:ring-danger/30",
+            tooLong &&
+              "border-danger focus-visible:border-danger focus-visible:ring-danger/30",
           )}
         />
         <button
@@ -353,7 +354,8 @@ function PaymentCardView({ card }: { card: PaymentCard }) {
             sizes="240px"
           />
           <p className="text-center text-xs leading-relaxed text-muted-foreground">
-            Scan the QR code using your bank&apos;s Zelle-enabled app, or send your donation to{" "}
+            Scan the QR code using your bank&apos;s Zelle-enabled app, or send your
+            donation to{" "}
             <a
               href={`mailto:${card.email}`}
               className="font-semibold break-all text-brand-600 transition-colors hover:text-brand-500"
@@ -404,9 +406,16 @@ function Bubble({
         )}
       >
         {isError ? (
-          <AlertCircleIcon className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
+          <AlertCircleIcon
+            className="mt-0.5 size-4 shrink-0 text-danger"
+            aria-hidden="true"
+          />
         ) : null}
-        {isUser || isError ? <span>{children}</span> : <ChatMessageContent content={children} />}
+        {isUser || isError ? (
+          <span>{children}</span>
+        ) : (
+          <ChatMessageContent content={children} />
+        )}
       </div>
     </div>
   );

@@ -46,13 +46,11 @@ export async function listProgramPosterFiles(): Promise<ProgramPosterFile[]> {
 
   try {
     for (;;) {
-      const { data, error } = await supabase.storage
-        .from(BUCKET)
-        .list("", {
-          limit: PAGE_SIZE,
-          offset,
-          sortBy: { column: "created_at", order: "desc" },
-        });
+      const { data, error } = await supabase.storage.from(BUCKET).list("", {
+        limit: PAGE_SIZE,
+        offset,
+        sortBy: { column: "created_at", order: "desc" },
+      });
 
       if (error) throw error;
       const page = data ?? [];

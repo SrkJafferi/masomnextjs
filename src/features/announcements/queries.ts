@@ -78,25 +78,25 @@ export async function getAllAnnouncements(): Promise<AnnouncementAdminItem[]> {
  * the sidebar badges. Wrapped in React cache() so the admin layout and the
  * dashboard page share ONE fetch per request instead of duplicating it.
  */
-export const getAnnouncementCounts = cache(async (): Promise<{
-  total: number;
-  active: number;
-}> => {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("announcements")
-    .select("is_active");
+export const getAnnouncementCounts = cache(
+  async (): Promise<{
+    total: number;
+    active: number;
+  }> => {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.from("announcements").select("is_active");
 
-  if (error) {
-    logCmsError("announcements:counts", error);
-    return { total: 0, active: 0 };
-  }
-  const rows = (data ?? []) as Array<{ is_active: boolean }>;
-  return {
-    total: rows.length,
-    active: rows.filter((row) => row.is_active).length,
-  };
-});
+    if (error) {
+      logCmsError("announcements:counts", error);
+      return { total: 0, active: 0 };
+    }
+    const rows = (data ?? []) as Array<{ is_active: boolean }>;
+    return {
+      total: rows.length,
+      active: rows.filter((row) => row.is_active).length,
+    };
+  },
+);
 
 export async function getAnnouncementById(id: string): Promise<AnnouncementRow | null> {
   const supabase = await createSupabaseServerClient();

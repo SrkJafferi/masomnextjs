@@ -51,8 +51,14 @@ export async function setContactSubmissionStatus(
     .maybeSingle();
 
   if (selectError || !existing) {
-    logCmsError("contact:setStatus:lookup", selectError ?? new Error("Message not found."));
-    return { status: "error", message: "Could not update the message. Please try again." };
+    logCmsError(
+      "contact:setStatus:lookup",
+      selectError ?? new Error("Message not found."),
+    );
+    return {
+      status: "error",
+      message: "Could not update the message. Please try again.",
+    };
   }
 
   if (existing.status === nextStatus) {
@@ -85,7 +91,10 @@ export async function setContactSubmissionStatus(
 
   if (updateError) {
     logCmsError("contact:setStatus", updateError);
-    return { status: "error", message: "Could not update the message. Please try again." };
+    return {
+      status: "error",
+      message: "Could not update the message. Please try again.",
+    };
   }
 
   const actionLabel =

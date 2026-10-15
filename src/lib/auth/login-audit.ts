@@ -38,9 +38,8 @@ async function getRequestMetadata(): Promise<{
   // Minimal, safe browser summary from the raw UA (never stored in full).
   const userAgent = headerStore.get("user-agent") ?? "";
   let userAgentSummary: string | null = null;
-  const browserMatch = /(chrome|firefox|safari|edge|opera|msie|trident|vivaldi)\/?\s*(\d+)/i.exec(
-    userAgent,
-  );
+  const browserMatch =
+    /(chrome|firefox|safari|edge|opera|msie|trident|vivaldi)\/?\s*(\d+)/i.exec(userAgent);
   if (browserMatch) {
     const browser = browserMatch[1].toLowerCase();
     const label =

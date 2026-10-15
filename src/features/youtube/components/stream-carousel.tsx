@@ -1,6 +1,11 @@
 "use client";
 
-import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlayIcon,
+} from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -230,9 +235,9 @@ function StreamCard({ stream }: { stream: YouTubeStream }) {
         />
         {/* Live badge — only when the API data says this stream is live. */}
         {isLive ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-danger px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-danger px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
             <span className="relative flex size-1.5" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-white opacity-75" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 motion-safe:animate-ping" />
               <span className="relative inline-flex size-1.5 rounded-full bg-white" />
             </span>
             <span className="sr-only">This stream is live</span>
@@ -248,7 +253,9 @@ function StreamCard({ stream }: { stream: YouTubeStream }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <span className="line-clamp-2 text-sm font-bold text-foreground">{stream.title}</span>
+        <span className="line-clamp-2 text-sm font-bold text-foreground">
+          {stream.title}
+        </span>
         <span className="mt-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <CalendarDaysIcon className="size-3.5 text-brand-500" aria-hidden="true" />
           {formatStreamDate(stream.publishedAt)}

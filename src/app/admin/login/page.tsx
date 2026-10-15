@@ -65,8 +65,9 @@ export default async function AdminLoginPage({
           {user && !isAdmin ? (
             <div className="space-y-4 text-center">
               <p className="text-sm text-white/80">
-                You are signed in as <span className="font-semibold text-white">{user.email}</span>,
-                but this account does not have admin access.
+                You are signed in as{" "}
+                <span className="font-semibold text-white">{user.email}</span>, but this
+                account does not have admin access.
               </p>
               <p className="text-sm text-white/60">
                 Please contact the site administrator to be granted access.

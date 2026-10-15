@@ -84,7 +84,10 @@ function readProviderConfig(): ProviderConfig | null {
   const apiKey = readApiKey();
   if (!apiKey) return null;
 
-  const baseUrl = (process.env.AI_BASE_URL?.trim() || DEFAULTS.baseUrl).replace(/\/+$/, "");
+  const baseUrl = (process.env.AI_BASE_URL?.trim() || DEFAULTS.baseUrl).replace(
+    /\/+$/,
+    "",
+  );
   const model = process.env.AI_MODEL?.trim() || DEFAULTS.model;
 
   return { id, apiKey, model, baseUrl };
@@ -99,7 +102,11 @@ export function isAiConfigured(): boolean {
  * Non-secret description of the active configuration, for server diagnostics
  * and the capability-test script. Deliberately contains NO key material.
  */
-export function describeAiProvider(): { id: ProviderId; model: string; baseUrl: string } | null {
+export function describeAiProvider(): {
+  id: ProviderId;
+  model: string;
+  baseUrl: string;
+} | null {
   const config = readProviderConfig();
   if (!config) return null;
   return { id: config.id, model: config.model, baseUrl: config.baseUrl };

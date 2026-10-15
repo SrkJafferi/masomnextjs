@@ -37,9 +37,7 @@ import type { HijriMonthAdminItem } from "@/features/calendar/types";
 import { idleResult } from "@/lib/cms/validation";
 
 type DialogState =
-  | { mode: "create" }
-  | { mode: "edit"; month: HijriMonthAdminItem }
-  | null;
+  { mode: "create" } | { mode: "edit"; month: HijriMonthAdminItem } | null;
 
 type MonthAction = typeof createHijriMonth;
 
@@ -73,73 +71,73 @@ function MonthForm({
 
   return (
     <form action={formAction} className="space-y-4">
-          {isEdit ? <input type="hidden" name="id" value={month!.id} /> : null}
+      {isEdit ? <input type="hidden" name="id" value={month!.id} /> : null}
 
-          <div className="space-y-2">
-            <Label htmlFor="hijri_month">Hijri month</Label>
-            <select
-              id="hijri_month"
-              name="hijri_month"
-              defaultValue={month?.hijri_month ?? 1}
-              className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
-            >
-              {Object.entries(hijriMonthNames).map(([value, name]) => (
-                <option key={value} value={value}>
-                  {value}. {name}
-                </option>
-              ))}
-            </select>
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="hijri_month">Hijri month</Label>
+        <select
+          id="hijri_month"
+          name="hijri_month"
+          defaultValue={month?.hijri_month ?? 1}
+          className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
+        >
+          {Object.entries(hijriMonthNames).map(([value, name]) => (
+            <option key={value} value={value}>
+              {value}. {name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="hijri_year">Hijri year</Label>
-              <Input
-                id="hijri_year"
-                name="hijri_year"
-                type="number"
-                min={1}
-                defaultValue={month?.hijri_year ?? 1447}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="gregorian_start">Begins on</Label>
-              <Input
-                id="gregorian_start"
-                name="gregorian_start"
-                type="date"
-                defaultValue={month?.gregorian_start ?? ""}
-                required
-              />
-            </div>
-          </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="hijri_year">Hijri year</Label>
+          <Input
+            id="hijri_year"
+            name="hijri_year"
+            type="number"
+            min={1}
+            defaultValue={month?.hijri_year ?? 1447}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="gregorian_start">Begins on</Label>
+          <Input
+            id="gregorian_start"
+            name="gregorian_start"
+            type="date"
+            defaultValue={month?.gregorian_start ?? ""}
+            required
+          />
+        </div>
+      </div>
 
-          <div className="flex items-center gap-3">
-            <Switch
-              id="is_published"
-              name="is_published"
-              defaultChecked={month ? month.is_published : true}
-            />
-            <Label htmlFor="is_published">Published</Label>
-          </div>
+      <div className="flex items-center gap-3">
+        <Switch
+          id="is_published"
+          name="is_published"
+          defaultChecked={month ? month.is_published : true}
+        />
+        <Label htmlFor="is_published">Published</Label>
+      </div>
 
-          {result.status === "error" ? (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {result.message}
-            </p>
-          ) : null}
+      {result.status === "error" ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {result.message}
+        </p>
+      ) : null}
 
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="outline">
-                Cancel
-              </Button>
-            </DialogClose>
-            <SubmitButton pendingLabel="Saving…">
-              {isEdit ? "Save changes" : "Add boundary"}
-            </SubmitButton>
-          </DialogFooter>
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button type="button" variant="outline">
+            Cancel
+          </Button>
+        </DialogClose>
+        <SubmitButton pendingLabel="Saving…">
+          {isEdit ? "Save changes" : "Add boundary"}
+        </SubmitButton>
+      </DialogFooter>
     </form>
   );
 }
@@ -153,7 +151,9 @@ function MonthDialog({ state, onClose }: { state: DialogState; onClose: () => vo
     <Dialog open={state !== null} onOpenChange={(open) => (open ? null : onClose())}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit month boundary" : "Add month boundary"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit month boundary" : "Add month boundary"}
+          </DialogTitle>
           <DialogDescription>
             The Gregorian date on which this Hijri month begins.
           </DialogDescription>
@@ -212,7 +212,11 @@ export function HijriMonthManager({ months }: { months: HijriMonthAdminItem[] })
                   </TableCell>
                   <TableCell>{formatDate(month.gregorian_start)}</TableCell>
                   <TableCell>
-                    <StatusBadge active={month.is_published} activeLabel="Published" inactiveLabel="Draft" />
+                    <StatusBadge
+                      active={month.is_published}
+                      activeLabel="Published"
+                      inactiveLabel="Draft"
+                    />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">

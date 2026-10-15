@@ -111,12 +111,17 @@ async function chat({ messages, tools }) {
     }
 
     const payload = await response.json();
-    if (payload?.error) throw new Error(`provider error: ${payload.error.code ?? "unknown"}`);
+    if (payload?.error)
+      throw new Error(`provider error: ${payload.error.code ?? "unknown"}`);
 
     const message = payload?.choices?.[0]?.message;
     if (!message) throw new Error("malformed response: no choices[0].message");
 
-    return { message, finishReason: payload.choices[0].finish_reason, usage: payload.usage };
+    return {
+      message,
+      finishReason: payload.choices[0].finish_reason,
+      usage: payload.usage,
+    };
   } finally {
     clearTimeout(timeout);
   }
@@ -183,7 +188,11 @@ async function main() {
     } catch {
       argsOk = false;
     }
-    record("C. Structured tool arguments", argsOk, `arguments=${call.function.arguments}`);
+    record(
+      "C. Structured tool arguments",
+      argsOk,
+      `arguments=${call.function.arguments}`,
+    );
 
     if (!argsOk) {
       summarize();

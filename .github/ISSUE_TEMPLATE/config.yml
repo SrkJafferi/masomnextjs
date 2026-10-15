@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/SrkJafferi/masonredesign/blob/main/SECURITY.md
+    about: Do not open a public issue for security problems — this explains how to report privately.
+  - name: Setup and usage questions
+    url: https://github.com/SrkJafferi/masonredesign/blob/main/README.md
+    about: Getting started, environment variables and Supabase setup are covered in the README.

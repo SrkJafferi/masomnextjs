@@ -61,9 +61,7 @@ export type ProgramRecurrenceValues = z.infer<typeof programRecurrenceSchema>;
  * the client on a validation error. Unknown/malformed entries become "" (or
  * "0" for sort order), matching what an untouched field would contain.
  */
-export function programFormEchoFrom(
-  source: Record<string, unknown>,
-): ProgramFormEcho {
+export function programFormEchoFrom(source: Record<string, unknown>): ProgramFormEcho {
   const text = (key: string): string => {
     const value = source[key];
     return typeof value === "string" ? value : "";

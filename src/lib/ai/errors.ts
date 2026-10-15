@@ -43,9 +43,7 @@ export function classifyStatus(status: number): AiErrorKind {
 
 /** An aborted fetch is a timeout in our model (we only abort on the deadline). */
 export function isAbortError(error: unknown): boolean {
-  return (
-    error instanceof DOMException
-      ? error.name === "AbortError"
-      : error instanceof Error && error.name === "AbortError"
-  );
+  return error instanceof DOMException
+    ? error.name === "AbortError"
+    : error instanceof Error && error.name === "AbortError";
 }

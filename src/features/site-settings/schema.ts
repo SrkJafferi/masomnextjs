@@ -19,17 +19,14 @@ const httpUrl = z
     (value) => /^https?:\/\//i.test(value),
     "Please enter a URL starting with https://",
   )
-  .refine(
-    (value) => {
-      try {
-        const url = new URL(value);
-        return url.protocol === "https:" || url.protocol === "http:";
-      } catch {
-        return false;
-      }
-    },
-    "Please enter a valid URL.",
-  );
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "Please enter a valid URL.");
 
 /**
  * Website Popup click-through: optional. Blank = not clickable. Accepts an
@@ -41,21 +38,18 @@ export const popupLinkSchema = z
   .string()
   .trim()
   .max(2048, "Please enter a shorter URL.")
-  .refine(
-    (value) => {
-      if (value === "") return true;
-      if (/^\/(?!\/)/.test(value)) {
-        // Internal route: reject control characters; anything else goes.
-        return !/[\u0000-\u001f\u007f]/.test(value);
-      }
-      try {
-        return new URL(value).protocol === "https:";
-      } catch {
-        return false;
-      }
-    },
-    "Enter an internal path starting with / or a URL starting with https://",
-  );
+  .refine((value) => {
+    if (value === "") return true;
+    if (/^\/(?!\/)/.test(value)) {
+      // Internal route: reject control characters; anything else goes.
+      return !/[\u0000-\u001f\u007f]/.test(value);
+    }
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Enter an internal path starting with / or a URL starting with https://");
 
 const popupPagePaths = new Set<string>(POPUP_PAGE_OPTIONS.map((option) => option.path));
 

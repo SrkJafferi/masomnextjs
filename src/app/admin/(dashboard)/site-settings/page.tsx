@@ -37,10 +37,7 @@ export default async function AdminSiteSettingsPage() {
         popup_image_url: settings.popup_image_url,
         // Resolved to a renderable URL (public bucket URL for storage paths)
         // server-side; the form only ever sees a previewable src.
-        popup_image_preview: resolveImageSrc(
-          "popup",
-          settings.popup_image_url || null,
-        ),
+        popup_image_preview: resolveImageSrc("popup", settings.popup_image_url || null),
         popup_delay_seconds: settings.popup_delay_seconds,
         popup_display_pages: settings.popup_display_pages,
         popup_frequency: settings.popup_frequency,

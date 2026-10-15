@@ -36,12 +36,20 @@ export async function GET() {
   }>;
 
   const header = ["name", "email", "message", "status", "source", "submitted_at"];
-  const escape = (value: string) => `"${value.replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+  const escape = (value: string) =>
+    `"${value.replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
 
   const lines = [
     header.join(","),
     ...rows.map((row) =>
-      [row.name, row.email, row.message, row.status, row.source ?? "contacts-page", row.submitted_at]
+      [
+        row.name,
+        row.email,
+        row.message,
+        row.status,
+        row.source ?? "contacts-page",
+        row.submitted_at,
+      ]
         .map(escape)
         .join(","),
     ),

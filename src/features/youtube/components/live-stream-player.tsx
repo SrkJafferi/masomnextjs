@@ -88,9 +88,9 @@ export function LiveStreamPlayer({ featured, recent, isLive }: LiveStreamPlayerP
               />
               {/* Live badge — only when the API data says this stream is live. */}
               {isCurrentLive ? (
-                <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-danger px-3 py-1.5 text-xs font-bold tracking-wider text-white uppercase">
+                <span className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-danger px-3 py-1.5 text-xs font-bold tracking-wider text-white uppercase">
                   <span className="relative flex size-2" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-white opacity-75" />
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 motion-safe:animate-ping" />
                     <span className="relative inline-flex size-2 rounded-full bg-white" />
                   </span>
                   <span className="sr-only">This broadcast is live</span>
@@ -118,7 +118,7 @@ export function LiveStreamPlayer({ featured, recent, isLive }: LiveStreamPlayerP
           {isCurrentLive ? (
             <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-danger px-3 py-1 text-xs font-bold tracking-wider text-white uppercase">
               <span className="relative flex size-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-white opacity-75" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 motion-safe:animate-ping" />
                 <span className="relative inline-flex size-2 rounded-full bg-white" />
               </span>
               <span className="sr-only">This broadcast is live</span>

@@ -37,11 +37,7 @@ export const ACTION_FAILED_MESSAGE =
 /** Heuristic: does this thrown value look like an unresolvable action reference? */
 function isStaleActionError(error: unknown): boolean {
   const message =
-    typeof error === "string"
-      ? error
-      : error instanceof Error
-        ? error.message
-        : "";
+    typeof error === "string" ? error : error instanceof Error ? error.message : "";
   return /failed to find server action|server action.*not found|invalid action|action.*mismatch|decrypt/i.test(
     message,
   );
@@ -144,7 +140,11 @@ export function isValidExternalImageUrl(value: string): boolean {
     return false;
   }
   // IP-literal hosts (IPv4 dotted or bracketed IPv6) are not CDN-style hosts.
-  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.startsWith("[") || host.includes(":")) {
+  if (
+    /^(\d{1,3}\.){3}\d{1,3}$/.test(host) ||
+    host.startsWith("[") ||
+    host.includes(":")
+  ) {
     return false;
   }
   return true;

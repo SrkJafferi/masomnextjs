@@ -90,7 +90,10 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       </div>
 
       {state.error ? (
-        <p role="alert" className="rounded-lg bg-destructive/20 px-3 py-2 text-sm font-medium text-red-200">
+        <p
+          role="alert"
+          className="rounded-lg bg-destructive/20 px-3 py-2 text-sm font-medium text-red-200"
+        >
           {state.error}
         </p>
       ) : null}

@@ -36,9 +36,7 @@ import type { CalendarDayAdminItem } from "@/features/calendar/types";
 import { idleResult } from "@/lib/cms/validation";
 
 type DialogState =
-  | { mode: "create" }
-  | { mode: "edit"; day: CalendarDayAdminItem }
-  | null;
+  { mode: "create" } | { mode: "edit"; day: CalendarDayAdminItem } | null;
 
 type DayAction = typeof createCalendarDay;
 
@@ -58,7 +56,11 @@ const MONTH_NAMES = [
 ];
 
 /** The six public fields plus imsaak (stored, admin-editable, not shown publicly). */
-const TIMING_FIELDS: { name: keyof CalendarDayAdminItem; label: string; hint?: string }[] = [
+const TIMING_FIELDS: {
+  name: keyof CalendarDayAdminItem;
+  label: string;
+  hint?: string;
+}[] = [
   { name: "imsaak", label: "Imsaak", hint: "stored, not shown publicly" },
   { name: "fajr", label: "Fajr" },
   { name: "sunrise", label: "Sunrise" },
@@ -97,66 +99,66 @@ function DayForm({
 
   return (
     <form action={formAction} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="gregorian_date">Date</Label>
+      <div className="space-y-2">
+        <Label htmlFor="gregorian_date">Date</Label>
+        <Input
+          id="gregorian_date"
+          name="gregorian_date"
+          type="date"
+          defaultValue={day?.gregorian_date ?? ""}
+          required
+          readOnly={isEdit}
+          className={isEdit ? "bg-muted" : undefined}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {TIMING_FIELDS.map((field) => (
+          <div key={field.name} className="space-y-2">
+            <Label htmlFor={field.name}>
+              {field.label}
+              {field.hint ? (
+                <span className="ml-1 font-normal text-muted-foreground">
+                  ({field.hint})
+                </span>
+              ) : null}
+            </Label>
             <Input
-              id="gregorian_date"
-              name="gregorian_date"
-              type="date"
-              defaultValue={day?.gregorian_date ?? ""}
-              required
-              readOnly={isEdit}
-              className={isEdit ? "bg-muted" : undefined}
+              id={field.name}
+              name={field.name}
+              placeholder="5:55a"
+              defaultValue={(day?.[field.name] as string | null) ?? ""}
+              autoComplete="off"
             />
           </div>
+        ))}
+      </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {TIMING_FIELDS.map((field) => (
-              <div key={field.name} className="space-y-2">
-                <Label htmlFor={field.name}>
-                  {field.label}
-                  {field.hint ? (
-                    <span className="ml-1 font-normal text-muted-foreground">
-                      ({field.hint})
-                    </span>
-                  ) : null}
-                </Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  placeholder="5:55a"
-                  defaultValue={(day?.[field.name] as string | null) ?? ""}
-                  autoComplete="off"
-                />
-              </div>
-            ))}
-          </div>
+      <div className="flex items-center gap-3">
+        <Switch
+          id="is_published"
+          name="is_published"
+          defaultChecked={day ? day.is_published : true}
+        />
+        <Label htmlFor="is_published">Published (visible on the website)</Label>
+      </div>
 
-          <div className="flex items-center gap-3">
-            <Switch
-              id="is_published"
-              name="is_published"
-              defaultChecked={day ? day.is_published : true}
-            />
-            <Label htmlFor="is_published">Published (visible on the website)</Label>
-          </div>
+      {result.status === "error" ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {result.message}
+        </p>
+      ) : null}
 
-          {result.status === "error" ? (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {result.message}
-            </p>
-          ) : null}
-
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="outline">
-                Cancel
-              </Button>
-            </DialogClose>
-            <SubmitButton pendingLabel="Saving…">
-              {isEdit ? "Save changes" : "Add day"}
-            </SubmitButton>
-          </DialogFooter>
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button type="button" variant="outline">
+            Cancel
+          </Button>
+        </DialogClose>
+        <SubmitButton pendingLabel="Saving…">
+          {isEdit ? "Save changes" : "Add day"}
+        </SubmitButton>
+      </DialogFooter>
     </form>
   );
 }
@@ -274,7 +276,11 @@ export function DayManager({
                   <TableCell className="tabular-nums">{day.maghrib ?? "—"}</TableCell>
                   <TableCell className="tabular-nums">{day.midnight ?? "—"}</TableCell>
                   <TableCell>
-                    <StatusBadge active={day.is_published} activeLabel="Published" inactiveLabel="Draft" />
+                    <StatusBadge
+                      active={day.is_published}
+                      activeLabel="Published"
+                      inactiveLabel="Draft"
+                    />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">

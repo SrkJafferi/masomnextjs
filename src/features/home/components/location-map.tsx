@@ -9,7 +9,11 @@ const { contact } = siteConfig;
 
 export function LocationMap() {
   return (
-    <Container as="section" id="location" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
+    <Container
+      as="section"
+      id="location"
+      className="scroll-mt-24 py-16 sm:py-20 lg:py-24"
+    >
       <Reveal>
         <SectionHeading
           eyebrow="Our Location"
@@ -51,7 +55,7 @@ export function LocationMap() {
                     className="mt-1 size-5 shrink-0 text-brand-600"
                     aria-hidden="true"
                   />
-                  <span className="text-lg font-medium leading-relaxed text-foreground transition-colors duration-200 group-hover:text-brand-600">
+                  <span className="text-lg leading-relaxed font-medium text-foreground transition-colors duration-200 group-hover:text-brand-600">
                     {contact.address.lines.map((line) => (
                       <span key={line} className="block">
                         {line}

@@ -93,7 +93,8 @@ const annualEvents: {
   },
   { title: "Annual Azadari Program", icon: FlameIcon },
   {
-    title: "Bi-Annual Eid Milad un-Nabi (peace be upon him and his family) and Quiz competition",
+    title:
+      "Bi-Annual Eid Milad un-Nabi (peace be upon him and his family) and Quiz competition",
     icon: AwardIcon,
   },
   { title: "Annual Sleepover", icon: MoonIcon },
@@ -132,10 +133,7 @@ export default function MisPage() {
     <>
       {/* Page hero */}
       <section className="relative isolate overflow-hidden bg-ink-900 py-20 sm:py-24 lg:py-28">
-        <ParallaxBackground
-          src="/features/islamic-school.jpg"
-          opacity="opacity-75"
-        />
+        <ParallaxBackground src="/features/islamic-school.jpg" opacity="opacity-75" />
         <div className="absolute inset-0 bg-ink-900/55" />
         <div
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(92,184,178,0.12),transparent_60%)]"
@@ -205,17 +203,11 @@ export default function MisPage() {
                   </p>
                 </blockquote>
                 <figcaption className="mt-8 flex items-center justify-center gap-3 text-center">
-                  <span
-                    className="h-px w-8 bg-brand-500"
-                    aria-hidden="true"
-                  />
+                  <span className="h-px w-8 bg-brand-500" aria-hidden="true" />
                   <span className="text-xs font-bold tracking-[0.22em] text-brand-600 uppercase">
                     MIS · Official Objective
                   </span>
-                  <span
-                    className="h-px w-8 bg-brand-500"
-                    aria-hidden="true"
-                  />
+                  <span className="h-px w-8 bg-brand-500" aria-hidden="true" />
                 </figcaption>
               </div>
             </figure>
@@ -237,7 +229,7 @@ export default function MisPage() {
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {subjects.map((subject, index) => (
               <Reveal key={subject.name} delay={index * 0.07} className="h-full">
-                <article className="group relative flex h-full aspect-[2/3] flex-col justify-end overflow-hidden rounded-2xl border border-white/10 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-elevated">
+                <article className="group relative flex aspect-[2/3] h-full flex-col justify-end overflow-hidden rounded-2xl border border-white/10 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-elevated">
                   <Image
                     src={subject.image}
                     alt=""
@@ -479,14 +471,14 @@ export default function MisPage() {
               Have questions? Contact{" "}
               <a
                 href="tel:+17737917129"
-                className="font-semibold text-white/80 transition-colors hover:text-brand-300"
+                className="hover:text-brand-300 font-semibold text-white/80 transition-colors"
               >
                 Br. Asif Raza
               </a>{" "}
               or{" "}
               <a
                 href="tel:+17735567834"
-                className="font-semibold text-white/80 transition-colors hover:text-brand-300"
+                className="hover:text-brand-300 font-semibold text-white/80 transition-colors"
               >
                 Br. Asif Datoo
               </a>

@@ -45,12 +45,16 @@ function MethodCard({
       >
         {icon}
       </span>
-      <h3 className="mt-6 font-heading text-xl leading-snug font-bold text-foreground">{title}</h3>
+      <h3 className="mt-6 font-heading text-xl leading-snug font-bold text-foreground">
+        {title}
+      </h3>
       <span
         className="mt-3 block h-0.5 w-10 rounded-full bg-brand-500"
         aria-hidden="true"
       />
-      <div className="mt-4 flex-1 text-base leading-relaxed text-muted-foreground">{children}</div>
+      <div className="mt-4 flex-1 text-base leading-relaxed text-muted-foreground">
+        {children}
+      </div>
     </article>
   );
 }
@@ -84,8 +88,8 @@ export default function DonatePage() {
               Donate to MASOM
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70">
-              Please send your donations and Sadaqat to MASOM through Zelle/Quickpay, or by
-              regular mail.
+              Please send your donations and Sadaqat to MASOM through Zelle/Quickpay, or
+              by regular mail.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <a
@@ -97,7 +101,7 @@ export default function DonatePage() {
               </a>
               <a
                 href="#donation-methods"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-7 py-3.5 text-sm font-bold text-white transition-colors hover:border-brand-400/60 hover:text-brand-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
+                className="hover:text-brand-300 inline-flex items-center gap-2 rounded-xl border border-white/20 px-7 py-3.5 text-sm font-bold text-white transition-colors hover:border-brand-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
               >
                 Ways to Give
               </a>
@@ -120,9 +124,9 @@ export default function DonatePage() {
                 aria-hidden="true"
               />
               <p className="mt-6 text-xl leading-relaxed text-foreground sm:text-2xl">
-                &ldquo;May Allah bless you! Thank you. Those who (in charity) spend of their goods
-                by night and by day, in secret and in public, have their reward with their
-                Lord.&rdquo;
+                &ldquo;May Allah bless you! Thank you. Those who (in charity) spend of
+                their goods by night and by day, in secret and in public, have their
+                reward with their Lord.&rdquo;
               </p>
               <span
                 className="mx-auto mt-6 block h-10 w-px bg-gradient-to-b from-transparent via-brand-500 to-transparent"
@@ -134,13 +138,13 @@ export default function DonatePage() {
           <Reveal delay={0.08} className="mt-12">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-base leading-relaxed text-muted-foreground">
-                Your donations and Sadaqat help MASOM serve the Shia Muslim community of the
-                greater Chicago area — from daily Imambargah programs and religious services to
-                community support and outreach.
+                Your donations and Sadaqat help MASOM serve the Shia Muslim community of
+                the greater Chicago area — from daily Imambargah programs and religious
+                services to community support and outreach.
               </p>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                Please send your donations and Sadaqat* to MASOM through one of the following
-                methods:
+                Please send your donations and Sadaqat* to MASOM through one of the
+                following methods:
               </p>
             </div>
           </Reveal>
@@ -148,7 +152,10 @@ export default function DonatePage() {
       </section>
 
       {/* Donation methods */}
-      <section id="donation-methods" className="bg-muted/40 py-16 sm:py-20 lg:py-24 scroll-mt-8">
+      <section
+        id="donation-methods"
+        className="scroll-mt-8 bg-muted/40 py-16 sm:py-20 lg:py-24"
+      >
         <Container>
           <Reveal>
             <SectionHeading
@@ -166,7 +173,8 @@ export default function DonatePage() {
                 title="Zelle / Quickpay (Preferred)"
               >
                 <p>
-                  Please login to your Bank/Zelle account and make payments using our email:{" "}
+                  Please login to your Bank/Zelle account and make payments using our
+                  email:{" "}
                   <a
                     href={`mailto:${siteConfig.donation.zelleEmail}`}
                     className="font-semibold text-brand-600 transition-colors hover:text-brand-500"
@@ -185,8 +193,8 @@ export default function DonatePage() {
                     sizes="(max-width: 640px) 90vw, 320px"
                   />
                   <p className="text-center text-sm leading-relaxed text-muted-foreground">
-                    Scan the QR code using your bank&apos;s Zelle-enabled app, or send your
-                    donation to {siteConfig.donation.zelleEmail}.
+                    Scan the QR code using your bank&apos;s Zelle-enabled app, or send
+                    your donation to {siteConfig.donation.zelleEmail}.
                   </p>
                 </div>
               </MethodCard>
@@ -199,7 +207,8 @@ export default function DonatePage() {
                 title="Regular Mail"
               >
                 <p>
-                  Please send your checks to MASOM, 4353 W Lawrence Ave, Chicago, IL, 60630.
+                  Please send your checks to MASOM, 4353 W Lawrence Ave, Chicago, IL,
+                  60630.
                 </p>
               </MethodCard>
             </Reveal>
@@ -207,19 +216,22 @@ export default function DonatePage() {
 
           <Reveal delay={0.15} className="mt-8">
             <p className="mx-auto max-w-2xl rounded-2xl border border-sand-400/40 bg-sand-400/10 px-6 py-4 text-center text-sm leading-relaxed text-foreground">
-              <strong className="font-bold">Note:</strong> For Sadaqa and Fitra, please mention
-              Syed or Non-Syed in the memo.
+              <strong className="font-bold">Note:</strong> For Sadaqa and Fitra, please
+              mention Syed or Non-Syed in the memo.
             </p>
           </Reveal>
         </Container>
       </section>
 
       {/* Donation form */}
-      <section id="donation-form" className="bg-background py-16 sm:py-20 lg:py-24 scroll-mt-8">
+      <section
+        id="donation-form"
+        className="scroll-mt-8 bg-background py-16 sm:py-20 lg:py-24"
+      >
         <Container>
           <div className="grid items-start gap-12 lg:grid-cols-5 lg:gap-16">
             {/* LEFT: context + contact help */}
-            <div className="lg:col-span-2 lg:sticky lg:top-8">
+            <div className="lg:sticky lg:top-8 lg:col-span-2">
               <Reveal>
                 <SectionHeading
                   align="start"
@@ -289,9 +301,14 @@ export default function DonatePage() {
 
                   <div className="mt-8 rounded-2xl border border-brand-500/30 bg-brand-500/5 p-5">
                     <div className="flex items-start gap-3">
-                      <HandHeartIcon className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
+                      <HandHeartIcon
+                        className="mt-0.5 size-5 shrink-0 text-brand-600"
+                        aria-hidden="true"
+                      />
                       <p className="text-sm leading-relaxed text-muted-foreground">
-                        For Sadaqa and Fitra, please mention <strong className="text-foreground">Syed or Non-Syed</strong> in the Zelle memo or on your check.
+                        For Sadaqa and Fitra, please mention{" "}
+                        <strong className="text-foreground">Syed or Non-Syed</strong> in
+                        the Zelle memo or on your check.
                       </p>
                     </div>
                   </div>
@@ -329,8 +346,8 @@ export default function DonatePage() {
         <Container>
           <Reveal>
             <p className="mx-auto max-w-2xl text-center text-base leading-relaxed text-muted-foreground">
-              May Allah reward you for your generosity. If you have any questions about your
-              donation, please call{" "}
+              May Allah reward you for your generosity. If you have any questions about
+              your donation, please call{" "}
               <a
                 href={contact.phoneHref}
                 className="font-semibold text-brand-600 transition-colors hover:text-brand-500"

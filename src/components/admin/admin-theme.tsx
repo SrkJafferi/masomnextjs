@@ -17,7 +17,9 @@ export const ADMIN_THEME_STORAGE_KEY = "masom-admin-theme";
 
 type Theme = "light" | "dark";
 
-const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void } | null>(null);
+const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void } | null>(
+  null,
+);
 
 /**
  * Admin-only light/dark theme. Defaults to light; the saved preference lives in
@@ -32,7 +34,10 @@ export function AdminThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let saved: Theme = "light";
     try {
-      saved = window.localStorage.getItem(ADMIN_THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+      saved =
+        window.localStorage.getItem(ADMIN_THEME_STORAGE_KEY) === "dark"
+          ? "dark"
+          : "light";
     } catch {
       // localStorage unavailable — stay light.
     }

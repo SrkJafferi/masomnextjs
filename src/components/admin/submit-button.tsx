@@ -13,11 +13,7 @@ type SubmitButtonProps = VariantProps<typeof Button> &
   };
 
 /** Submit button that reflects the enclosing form's pending state. */
-export function SubmitButton({
-  children,
-  pendingLabel,
-  ...props
-}: SubmitButtonProps) {
+export function SubmitButton({ children, pendingLabel, ...props }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} {...props}>

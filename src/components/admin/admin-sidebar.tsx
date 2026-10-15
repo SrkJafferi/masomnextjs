@@ -66,19 +66,66 @@ function buildSections(): NavSection[] {
     {
       label: "Content",
       items: [
-        { href: "/admin/banners", label: "Banners", icon: ImageIcon, accent: "teal", countKey: "banners" },
-        { href: "/admin/programs", label: "Programs", icon: CalendarDaysIcon, accent: "blue", countKey: "programs" },
-        { href: "/admin/announcements", label: "Announcements", icon: MegaphoneIcon, accent: "violet", countKey: "announcements" },
-        { href: "/admin/calendar", label: "Calendar", icon: CalendarIcon, accent: "amber", countKey: "calendar" },
-        { href: "/admin/newsletter", label: "Newsletter", icon: MailIcon, accent: "teal", countKey: "newsletter" },
-        { href: "/admin/contact-messages", label: "Contact Messages", icon: MessageSquareIcon, accent: "blue", countKey: "contact" },
-        { href: "/admin/donation-intents", label: "Donation Entries", icon: HeartHandshakeIcon, accent: "amber", countKey: "donations" },
+        {
+          href: "/admin/banners",
+          label: "Banners",
+          icon: ImageIcon,
+          accent: "teal",
+          countKey: "banners",
+        },
+        {
+          href: "/admin/programs",
+          label: "Programs",
+          icon: CalendarDaysIcon,
+          accent: "blue",
+          countKey: "programs",
+        },
+        {
+          href: "/admin/announcements",
+          label: "Announcements",
+          icon: MegaphoneIcon,
+          accent: "violet",
+          countKey: "announcements",
+        },
+        {
+          href: "/admin/calendar",
+          label: "Calendar",
+          icon: CalendarIcon,
+          accent: "amber",
+          countKey: "calendar",
+        },
+        {
+          href: "/admin/newsletter",
+          label: "Newsletter",
+          icon: MailIcon,
+          accent: "teal",
+          countKey: "newsletter",
+        },
+        {
+          href: "/admin/contact-messages",
+          label: "Contact Messages",
+          icon: MessageSquareIcon,
+          accent: "blue",
+          countKey: "contact",
+        },
+        {
+          href: "/admin/donation-intents",
+          label: "Donation Entries",
+          icon: HeartHandshakeIcon,
+          accent: "amber",
+          countKey: "donations",
+        },
       ],
     },
     {
       label: "Settings",
       items: [
-        { href: "/admin/site-settings", label: "Site Settings", icon: SettingsIcon, accent: "violet" },
+        {
+          href: "/admin/site-settings",
+          label: "Site Settings",
+          icon: SettingsIcon,
+          accent: "violet",
+        },
       ],
     },
   ];
@@ -109,12 +156,19 @@ function NavLinkContent({
       ) : (
         <Icon className="size-4 shrink-0" aria-hidden="true" />
       )}
-      {collapsed ? <span className="sr-only">{item.label}</span> : <span className="truncate">{item.label}</span>}
+      {collapsed ? (
+        <span className="sr-only">{item.label}</span>
+      ) : (
+        <span className="truncate">{item.label}</span>
+      )}
       {count !== undefined && count > 0 ? (
         collapsed ? (
           <span
             aria-hidden="true"
-            className={cn("absolute right-2.5 top-2.5 size-1.5 rounded-full", ACCENT_DOT[item.accent])}
+            className={cn(
+              "absolute top-2.5 right-2.5 size-1.5 rounded-full",
+              ACCENT_DOT[item.accent],
+            )}
           />
         ) : (
           <span
@@ -155,10 +209,10 @@ function SidebarLink({
       title={collapsed ? item.label : undefined}
       aria-label={collapsed ? item.label : undefined}
       className={cn(
-        "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         collapsed && "justify-center px-0",
         isActive
-          ? "bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+          ? "dark:text-brand-300 bg-brand-100 text-brand-700 dark:bg-brand-500/15"
           : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
       )}
     >
@@ -215,12 +269,15 @@ function SignOutRow({ collapsed }: { collapsed: boolean }) {
       disabled={pending}
       title={collapsed ? "Sign out" : undefined}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60",
+        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-60",
         collapsed && "justify-center px-0",
       )}
     >
       {pending ? (
-        <Loader2Icon className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        <Loader2Icon
+          className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+          aria-hidden="true"
+        />
       ) : (
         <LogOutIcon className="size-4 shrink-0" aria-hidden="true" />
       )}
@@ -254,7 +311,12 @@ export function SidebarBottom({
           .toUpperCase();
 
   return (
-    <div className={cn("shrink-0 space-y-1 border-t border-border/60 px-3 py-3", collapsed && "px-2")}>
+    <div
+      className={cn(
+        "shrink-0 space-y-1 border-t border-border/60 px-3 py-3",
+        collapsed && "px-2",
+      )}
+    >
       <div
         className={cn(
           "flex items-center gap-3 rounded-xl px-3 py-2.5",
@@ -273,7 +335,9 @@ export function SidebarBottom({
             <span className="block truncate text-sm font-semibold text-foreground">
               {displayName}
             </span>
-            <span className="block truncate text-xs text-muted-foreground">{userEmail}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {userEmail}
+            </span>
           </span>
         ) : null}
       </div>
@@ -307,7 +371,7 @@ export function AdminSidebar({
     <aside
       aria-label="Admin sidebar"
       className={cn(
-        "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border/70 bg-[#fcfcfc] shadow-nav dark:bg-[#121116] lg:flex",
+        "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border/70 bg-[#fcfcfc] shadow-nav lg:flex dark:bg-[#121116]",
         collapsed ? "w-[76px]" : "w-60",
         ready && "transition-[width] duration-200 ease-out",
       )}
@@ -328,8 +392,11 @@ export function AdminSidebar({
             M
           </Link>
         ) : (
-          <Link href="/admin" className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
-            <p className="text-sm font-bold tracking-[0.32em] text-[#0f4c3a] dark:text-brand-300">
+          <Link
+            href="/admin"
+            className="min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <p className="dark:text-brand-300 text-sm font-bold tracking-[0.32em] text-[#0f4c3a]">
               M A S O M
             </p>
             <p className="mt-0.5 text-xs font-medium text-muted-foreground">Admin</p>
@@ -352,7 +419,11 @@ export function AdminSidebar({
 
       <SidebarNav counts={counts} collapsed={collapsed} />
 
-      <SidebarBottom collapsed={collapsed} displayName={displayName} userEmail={userEmail} />
+      <SidebarBottom
+        collapsed={collapsed}
+        displayName={displayName}
+        userEmail={userEmail}
+      />
     </aside>
   );
 }
@@ -376,19 +447,31 @@ export function AdminSidebarMobile({
       <SheetContent
         side="left"
         showCloseButton={false}
-        className="w-[288px] gap-0 bg-[#fcfcfc] p-0 dark:bg-[#121116] sm:max-w-sm"
+        className="w-[288px] gap-0 bg-[#fcfcfc] p-0 sm:max-w-sm dark:bg-[#121116]"
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border/60 pr-4 pl-5">
-          <Link href="/admin" onClick={() => onOpenChange(false)} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
-            <p className="text-sm font-bold tracking-[0.32em] text-[#0f4c3a] dark:text-brand-300">
+          <Link
+            href="/admin"
+            onClick={() => onOpenChange(false)}
+            className="min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <p className="dark:text-brand-300 text-sm font-bold tracking-[0.32em] text-[#0f4c3a]">
               M A S O M
             </p>
             <p className="mt-0.5 text-xs font-medium text-muted-foreground">Admin</p>
           </Link>
           <SheetCloseButton onClose={() => onOpenChange(false)} />
         </div>
-        <SidebarNav counts={counts} collapsed={false} onNavigate={() => onOpenChange(false)} />
-        <SidebarBottom collapsed={false} displayName={displayName} userEmail={userEmail} />
+        <SidebarNav
+          counts={counts}
+          collapsed={false}
+          onNavigate={() => onOpenChange(false)}
+        />
+        <SidebarBottom
+          collapsed={false}
+          displayName={displayName}
+          userEmail={userEmail}
+        />
       </SheetContent>
     </Sheet>
   );

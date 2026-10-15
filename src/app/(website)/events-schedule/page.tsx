@@ -31,15 +31,17 @@ export default async function EventsSchedulePage({
   const requestedYear = Number(params.year);
   const requestedMonth = Number(params.month);
 
-  const year = Number.isInteger(requestedYear) && availableYears.includes(requestedYear)
-    ? requestedYear
-    : availableYears.includes(currentYear)
-      ? currentYear
-      : availableYears[0];
+  const year =
+    Number.isInteger(requestedYear) && availableYears.includes(requestedYear)
+      ? requestedYear
+      : availableYears.includes(currentYear)
+        ? currentYear
+        : availableYears[0];
 
-  const month = Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12
-    ? requestedMonth
-    : currentMonthNumber;
+  const month =
+    Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12
+      ? requestedMonth
+      : currentMonthNumber;
 
   const programs = await getProgramsForMonth(year, month);
 
@@ -85,7 +87,12 @@ export default async function EventsSchedulePage({
       <section className="bg-background py-16 sm:py-20 lg:py-24">
         <Container>
           <Reveal>
-            <ProgramCalendarView year={year} month={month} years={availableYears} programs={programs} />
+            <ProgramCalendarView
+              year={year}
+              month={month}
+              years={availableYears}
+              programs={programs}
+            />
           </Reveal>
         </Container>
       </section>

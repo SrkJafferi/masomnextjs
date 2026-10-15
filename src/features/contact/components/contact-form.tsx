@@ -16,11 +16,9 @@ const contactFormSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name.").max(120),
   email: z.email("Please enter a valid email address."),
   message: z.string().trim().min(1, "Please enter your message.").max(5000),
-  consent: z
-    .boolean()
-    .refine((value) => value === true, {
-      message: "Please agree before submitting.",
-    }),
+  consent: z.boolean().refine((value) => value === true, {
+    message: "Please agree before submitting.",
+  }),
 });
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
@@ -128,9 +126,12 @@ export function ContactForm() {
         <span className="flex size-14 items-center justify-center rounded-full bg-brand-500/10 text-brand-600">
           <CheckCircleIcon className="size-7" aria-hidden="true" />
         </span>
-        <h3 className="mt-5 font-heading text-xl font-bold text-foreground">Thank you.</h3>
+        <h3 className="mt-5 font-heading text-xl font-bold text-foreground">
+          Thank you.
+        </h3>
         <p className="mt-2 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Your message has been submitted successfully. The MASOM team will get back to you soon.
+          Your message has been submitted successfully. The MASOM team will get back to
+          you soon.
         </p>
         <Button
           type="button"
@@ -146,11 +147,7 @@ export function ContactForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="mt-8 space-y-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
       {errorMessage ? (
         <p
           role="alert"
@@ -240,7 +237,10 @@ export function ContactForm() {
       </div>
 
       {/* Honeypot — hidden from humans, tempting for bots. */}
-      <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+      <div
+        className="absolute top-auto -left-[9999px] h-px w-px overflow-hidden"
+        aria-hidden="true"
+      >
         <Label htmlFor="contact-website" className="sr-only">
           Website
         </Label>
@@ -264,7 +264,9 @@ export function ContactForm() {
             autoComplete="off"
             placeholder="Your answer"
             value={captchaAnswer}
-            onChange={(event) => setCaptchaAnswer(event.target.value.replace(/[^\d]/g, ""))}
+            onChange={(event) =>
+              setCaptchaAnswer(event.target.value.replace(/[^\d]/g, ""))
+            }
             className="h-11 max-w-32 rounded-xl px-4"
           />
           <Button

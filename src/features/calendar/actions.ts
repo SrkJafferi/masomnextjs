@@ -71,9 +71,17 @@ export async function createCalendarDay(
   const { error } = await supabase.from("calendar_days").insert(parsed.data);
   if (error) {
     logCmsError("calendar:day:create", error);
-    return { status: "error", message: "Could not save the day. A row for that date may already exist." };
+    return {
+      status: "error",
+      message: "Could not save the day. A row for that date may already exist.",
+    };
   }
-  await logAdminActivity("calendar", "created", parsed.data.gregorian_date, `Prayer timings for ${parsed.data.gregorian_date}`);
+  await logAdminActivity(
+    "calendar",
+    "created",
+    parsed.data.gregorian_date,
+    `Prayer timings for ${parsed.data.gregorian_date}`,
+  );
   revalidateCalendar();
   return { status: "success", message: "Day timings saved." };
 }
@@ -96,7 +104,12 @@ export async function updateCalendarDay(
     logCmsError("calendar:day:update", error);
     return { status: "error", message: "Could not update the day. Please try again." };
   }
-  await logAdminActivity("calendar", "updated", gregorian_date, `Prayer timings for ${gregorian_date}`);
+  await logAdminActivity(
+    "calendar",
+    "updated",
+    gregorian_date,
+    `Prayer timings for ${gregorian_date}`,
+  );
   revalidateCalendar();
   return { status: "success", message: "Day timings updated." };
 }
@@ -112,7 +125,10 @@ export async function deleteCalendarDay(
   if (!date) return { status: "error", message: "Missing date." };
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("calendar_days").delete().eq("gregorian_date", date);
+  const { error } = await supabase
+    .from("calendar_days")
+    .delete()
+    .eq("gregorian_date", date);
   if (error) {
     logCmsError("calendar:day:delete", error);
     return { status: "error", message: "Could not delete the day. Please try again." };
@@ -150,13 +166,16 @@ export async function createHijriMonth(
     .single();
   if (error) {
     logCmsError("calendar:month:create", error);
-    return { status: "error", message: "Could not save the month boundary. It may duplicate an existing one." };
+    return {
+      status: "error",
+      message: "Could not save the month boundary. It may duplicate an existing one.",
+    };
   }
   await logAdminActivity(
     "calendar",
     "created",
     inserted?.id ?? null,
-    `${hijriMonthName(parsed.data.hijri_month)} ${parsed.data.hijri_year} boundary`, 
+    `${hijriMonthName(parsed.data.hijri_month)} ${parsed.data.hijri_year} boundary`,
   );
   revalidateCalendar();
   return { status: "success", message: "Month boundary saved." };
@@ -176,7 +195,10 @@ export async function updateHijriMonth(
   const { error } = await supabase.from("hijri_months").update(parsed.data).eq("id", id);
   if (error) {
     logCmsError("calendar:month:update", error);
-    return { status: "error", message: "Could not update the month boundary. Please try again." };
+    return {
+      status: "error",
+      message: "Could not update the month boundary. Please try again.",
+    };
   }
   await logAdminActivity(
     "calendar",
@@ -200,7 +222,10 @@ export async function deleteHijriMonth(
   const { error } = await supabase.from("hijri_months").delete().eq("id", id);
   if (error) {
     logCmsError("calendar:month:delete", error);
-    return { status: "error", message: "Could not delete the month boundary. Please try again." };
+    return {
+      status: "error",
+      message: "Could not delete the month boundary. Please try again.",
+    };
   }
   await logAdminActivity("calendar", "deleted", id, "Hijri month boundary");
   revalidateCalendar();
@@ -233,9 +258,17 @@ export async function createHijriOverride(
   const { error } = await supabase.from("hijri_overrides").insert(parsed.data);
   if (error) {
     logCmsError("calendar:override:create", error);
-    return { status: "error", message: "Could not save the override. One may already exist for that date." };
+    return {
+      status: "error",
+      message: "Could not save the override. One may already exist for that date.",
+    };
   }
-  await logAdminActivity("calendar", "created", parsed.data.gregorian_date, `Hijri override for ${parsed.data.gregorian_date}`);
+  await logAdminActivity(
+    "calendar",
+    "created",
+    parsed.data.gregorian_date,
+    `Hijri override for ${parsed.data.gregorian_date}`,
+  );
   revalidateCalendar();
   return { status: "success", message: "Hijri override saved." };
 }
@@ -256,9 +289,17 @@ export async function updateHijriOverride(
     .eq("gregorian_date", gregorian_date);
   if (error) {
     logCmsError("calendar:override:update", error);
-    return { status: "error", message: "Could not update the override. Please try again." };
+    return {
+      status: "error",
+      message: "Could not update the override. Please try again.",
+    };
   }
-  await logAdminActivity("calendar", "updated", gregorian_date, `Hijri override for ${gregorian_date}`);
+  await logAdminActivity(
+    "calendar",
+    "updated",
+    gregorian_date,
+    `Hijri override for ${gregorian_date}`,
+  );
   revalidateCalendar();
   return { status: "success", message: "Hijri override updated." };
 }
@@ -273,10 +314,16 @@ export async function deleteHijriOverride(
   if (!date) return { status: "error", message: "Missing date." };
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("hijri_overrides").delete().eq("gregorian_date", date);
+  const { error } = await supabase
+    .from("hijri_overrides")
+    .delete()
+    .eq("gregorian_date", date);
   if (error) {
     logCmsError("calendar:override:delete", error);
-    return { status: "error", message: "Could not delete the override. Please try again." };
+    return {
+      status: "error",
+      message: "Could not delete the override. Please try again.",
+    };
   }
   await logAdminActivity("calendar", "deleted", date, `Hijri override for ${date}`);
   revalidateCalendar();

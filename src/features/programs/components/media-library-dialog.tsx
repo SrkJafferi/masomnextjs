@@ -1,13 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  CheckIcon,
-  ImagesIcon,
-  Loader2Icon,
-  SearchIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { CheckIcon, ImagesIcon, Loader2Icon, SearchIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -67,15 +61,10 @@ function formatFileSize(bytes: number | null): string | null {
 function MediaMetaLine({ item }: { item: ProgramPosterMedia }) {
   const date = formatUploadDate(item.createdAt);
   const size = formatFileSize(item.sizeBytes);
-  const label = [date ? `Uploaded ${date}` : null, size]
-    .filter(Boolean)
-    .join(" · ");
+  const label = [date ? `Uploaded ${date}` : null, size].filter(Boolean).join(" · ");
   if (!label) return null;
   return (
-    <p
-      className="truncate text-[11px] text-muted-foreground"
-      title={label}
-    >
+    <p className="truncate text-[11px] text-muted-foreground" title={label}>
       {label}
     </p>
   );
@@ -181,9 +170,7 @@ export function MediaLibraryDialog({
       if (result.ok) {
         // Remove the card immediately, keep search text + scroll, and clear the
         // selection only if the deleted image was the one picked.
-        setItems((current) =>
-          current.filter((item) => item.name !== deleteTarget.name),
-        );
+        setItems((current) => current.filter((item) => item.name !== deleteTarget.name));
         setPickedName((current) => (current === deleteTarget.name ? null : current));
         setNotice("Image deleted successfully.");
         setDeleteTarget(null);
@@ -212,7 +199,9 @@ export function MediaLibraryDialog({
   }, [items, query]);
 
   const visibleItems = filtered.slice(0, visible);
-  const picked = pickedName ? items.find((item) => item.name === pickedName) ?? null : null;
+  const picked = pickedName
+    ? (items.find((item) => item.name === pickedName) ?? null)
+    : null;
 
   // The confirmation dialog shows usage from the latest data available: the
   // server's fresh check at confirm time (if any) beats the picker snapshot.
@@ -226,8 +215,7 @@ export function MediaLibraryDialog({
         <DialogHeader>
           <DialogTitle>Choose program poster</DialogTitle>
           <DialogDescription>
-            Reuse an image already stored in the media library — no new upload is
-            created.
+            Reuse an image already stored in the media library — no new upload is created.
           </DialogDescription>
         </DialogHeader>
 
@@ -290,8 +278,8 @@ export function MediaLibraryDialog({
             {filtered.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
                 No posters found
-                {query.trim() ? ` for “${query.trim()}”` : ""}. Upload a poster
-                first and it will appear here.
+                {query.trim() ? ` for “${query.trim()}”` : ""}. Upload a poster first and
+                it will appear here.
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -305,7 +293,7 @@ export function MediaLibraryDialog({
                         aria-pressed={selected}
                         aria-label={`Select poster ${item.name}`}
                         className={cn(
-                          "w-full overflow-hidden rounded-xl border bg-card text-left outline-none transition-all",
+                          "w-full overflow-hidden rounded-xl border bg-card text-left transition-all outline-none",
                           "focus-visible:ring-3 focus-visible:ring-ring/50",
                           selected
                             ? "border-ring ring-2 ring-ring/60"
@@ -354,7 +342,7 @@ export function MediaLibraryDialog({
                         title="Delete image"
                         aria-label={`Delete poster ${item.name}`}
                         onClick={() => requestDelete(item)}
-                        className="absolute top-2 right-2 z-10 bg-background/85 text-muted-foreground shadow-sm backdrop-blur-sm hover:bg-background hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                        className="absolute top-2 right-2 z-10 bg-background/85 text-muted-foreground shadow-sm backdrop-blur-sm hover:bg-background hover:text-destructive md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
                       >
                         <Trash2Icon className="size-3.5" />
                       </Button>
@@ -420,10 +408,9 @@ export function MediaLibraryDialog({
                 <AlertDialogHeader>
                   <AlertDialogTitle>Image in use</AlertDialogTitle>
                   <AlertDialogDescription>
-                    {deleteTarget.name} is currently used by{" "}
-                    {deleteUsedBy.length}{" "}
-                    {deleteUsedBy.length === 1 ? "Program" : "Programs"} and
-                    cannot be deleted.
+                    {deleteTarget.name} is currently used by {deleteUsedBy.length}{" "}
+                    {deleteUsedBy.length === 1 ? "Program" : "Programs"} and cannot be
+                    deleted.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 {deleteUsedBy.length > 0 ? (
@@ -439,8 +426,8 @@ export function MediaLibraryDialog({
                   </ul>
                 ) : null}
                 <p className="text-sm text-muted-foreground">
-                  Remove or replace those Program poster references before
-                  deleting this image.
+                  Remove or replace those Program poster references before deleting this
+                  image.
                 </p>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Close</AlertDialogCancel>
@@ -461,8 +448,8 @@ export function MediaLibraryDialog({
                   {deleteTarget.name}
                 </p>
                 <AlertDialogDescription>
-                  This image is not currently used by any Program. This action
-                  cannot be undone.
+                  This image is not currently used by any Program. This action cannot be
+                  undone.
                 </AlertDialogDescription>
                 {deleteError ? (
                   <p
@@ -481,10 +468,7 @@ export function MediaLibraryDialog({
                     onClick={() => void confirmDelete()}
                   >
                     {deleting ? (
-                      <Loader2Icon
-                        className="size-4 animate-spin"
-                        aria-hidden="true"
-                      />
+                      <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
                     ) : null}
                     {deleting ? "Deleting…" : "Delete Image"}
                   </Button>

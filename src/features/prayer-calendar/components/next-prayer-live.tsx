@@ -52,7 +52,9 @@ export function NextPrayerLive({ candidates, serverNow }: NextPrayerLiveProps) {
     );
   }
 
-  const active = candidates.find((candidate) => candidate.target > now) ?? candidates[candidates.length - 1];
+  const active =
+    candidates.find((candidate) => candidate.target > now) ??
+    candidates[candidates.length - 1];
   const remaining = Math.max(0, active.target - now);
 
   return (
@@ -62,11 +64,13 @@ export function NextPrayerLive({ candidates, serverNow }: NextPrayerLiveProps) {
           {active.dateLabel}
         </p>
         <div className="mt-1.5 flex items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-500/20">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-500/20 ring-inset">
             <MoonStarIcon aria-hidden="true" className="size-5" />
           </span>
           <div>
-            <p className="text-2xl font-bold text-foreground sm:text-3xl">{active.name}</p>
+            <p className="text-2xl font-bold text-foreground sm:text-3xl">
+              {active.name}
+            </p>
             <p className="text-lg font-bold text-brand-700 tabular-nums sm:text-xl">
               {active.time}
             </p>
@@ -78,7 +82,10 @@ export function NextPrayerLive({ candidates, serverNow }: NextPrayerLiveProps) {
         <p className="text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
           Time remaining
         </p>
-        <p role="timer" className="mt-1 text-2xl font-bold text-foreground tabular-nums sm:text-3xl">
+        <p
+          role="timer"
+          className="mt-1 text-2xl font-bold text-foreground tabular-nums sm:text-3xl"
+        >
           in {formatRemaining(remaining)}
         </p>
       </div>

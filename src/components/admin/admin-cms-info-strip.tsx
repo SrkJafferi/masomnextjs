@@ -23,8 +23,8 @@ export function CmsInfoStrip() {
         </p>
         <p className="md:pl-8">
           <span className="font-medium text-foreground">Announcements</span> appear in the
-          news ticker at the top of the homepage. When there are none, the ticker is hidden
-          automatically.
+          news ticker at the top of the homepage. When there are none, the ticker is
+          hidden automatically.
         </p>
       </div>
     </section>

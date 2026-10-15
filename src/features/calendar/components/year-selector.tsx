@@ -19,7 +19,11 @@ type YearSelectorProps = {
  * works without JavaScript and is fully keyboard operable. The selected month
  * is preserved so switching years lands on the same month view.
  */
-export function YearSelector({ selectedYear, selectedMonth, className }: YearSelectorProps) {
+export function YearSelector({
+  selectedYear,
+  selectedMonth,
+  className,
+}: YearSelectorProps) {
   return (
     <form
       method="get"

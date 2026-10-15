@@ -64,7 +64,8 @@ function actionMeta(action: string): {
     return {
       label: "Created",
       icon: PlusIcon,
-      className: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+      className:
+        "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
     };
   }
   return {
@@ -91,7 +92,10 @@ export function RecentActivityCard({ records, now }: RecentActivityCardProps) {
         <div className="flex items-center gap-2">
           <ActivityIcon aria-hidden="true" className="size-4 text-brand-600" />
           <div>
-            <h2 id="recent-activity-heading" className="text-sm font-bold text-foreground">
+            <h2
+              id="recent-activity-heading"
+              className="text-sm font-bold text-foreground"
+            >
               Recent activity
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -99,7 +103,7 @@ export function RecentActivityCard({ records, now }: RecentActivityCardProps) {
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-brand-100 px-2.5 py-1 text-[0.6875rem] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+        <span className="dark:text-brand-300 rounded-full bg-brand-100 px-2.5 py-1 text-[0.6875rem] font-bold text-brand-700 dark:bg-brand-500/15">
           Latest {Math.min(records.length, 5)}
         </span>
       </header>
@@ -107,8 +111,7 @@ export function RecentActivityCard({ records, now }: RecentActivityCardProps) {
       {records.length === 0 ? (
         <div className="px-5 py-10 text-center">
           <p className="text-sm text-muted-foreground">
-            No recent activity yet — changes you make in the admin panel will
-            appear here.
+            No recent activity yet — changes you make in the admin panel will appear here.
           </p>
         </div>
       ) : (

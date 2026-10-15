@@ -50,7 +50,10 @@ export async function submitContactForm(
   // 1. Honeypot: if a bot filled the hidden field, silently pretend success.
   const honeypot = formData.get("website");
   if (typeof honeypot === "string" && honeypot.length > 0) {
-    return { status: "success", message: "Thank you. Your message has been submitted successfully." };
+    return {
+      status: "success",
+      message: "Thank you. Your message has been submitted successfully.",
+    };
   }
 
   // 2. Validate. Arbitrary extra fields are simply ignored by the schema.
@@ -72,13 +75,18 @@ export async function submitContactForm(
   // 3. Math CAPTCHA — server-owned answer, verified before anything else
   //    happens. Rotates the challenge on every attempt.
   const captchaResult = await verifyCaptchaAnswer(
-    typeof formData.get("captchaAnswer") === "string" ? (formData.get("captchaAnswer") as string) : "",
+    typeof formData.get("captchaAnswer") === "string"
+      ? (formData.get("captchaAnswer") as string)
+      : "",
   );
   if (captchaResult === "missing") {
     return { status: "error", message: "Please answer the security question." };
   }
   if (captchaResult === "wrong") {
-    return { status: "error", message: "Security answer is incorrect. Please try again." };
+    return {
+      status: "error",
+      message: "Security answer is incorrect. Please try again.",
+    };
   }
 
   // 4. Rate-limit CHECK — only ACCEPTED submissions are inside a cooldown.
@@ -100,8 +108,7 @@ export async function submitContactForm(
     // 6. DATABASE FIRST — the submission must never be lost to an email
     //    outage. ip is stored as a one-way hash only (privacy).
     const supabase = createSupabaseAdminClient();
-    const userAgent =
-      (await headers()).get("user-agent")?.slice(0, 300) ?? null;
+    const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
 
     const insertResult = await supabase
       .from("contact_submissions")

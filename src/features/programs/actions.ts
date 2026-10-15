@@ -39,8 +39,7 @@ const SAFE_POSTER_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(webp|jpe?g|png)$/i;
 const SESSION_EXPIRED_MESSAGE = "Your session has expired. Please sign in again.";
 
 /** Generic safe message for unexpected failures (shown with a reference id). */
-const GENERIC_FAILURE_MESSAGE =
-  "We couldn't complete this action. Please try again.";
+const GENERIC_FAILURE_MESSAGE = "We couldn't complete this action. Please try again.";
 
 /**
  * redirect()/notFound() inside Server Actions throw special Next.js control
@@ -219,9 +218,7 @@ function fail(input: DiagnosticInput): ActionResult {
     status: "error",
     message: input.userMessage,
     correlationId: input.correlationId,
-    ...(input.values
-      ? { values: programFormEchoFrom(input.values) }
-      : {}),
+    ...(input.values ? { values: programFormEchoFrom(input.values) } : {}),
   };
 }
 
@@ -734,7 +731,12 @@ export async function deleteProgram(
       }
     }
 
-    await logAdminActivity("program", "deleted", id, existing ? existing.title : undefined);
+    await logAdminActivity(
+      "program",
+      "deleted",
+      id,
+      existing ? existing.title : undefined,
+    );
 
     try {
       revalidatePrograms();

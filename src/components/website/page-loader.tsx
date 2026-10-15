@@ -23,7 +23,8 @@ export function PageLoader() {
   const [phase, setPhase] = useState<"visible" | "leaving" | "gone">("visible");
 
   useEffect(() => {
-    const dismiss = () => setPhase((current) => (current === "visible" ? "leaving" : current));
+    const dismiss = () =>
+      setPhase((current) => (current === "visible" ? "leaving" : current));
 
     // Let the logo paint for one frame before listening for readiness.
     const minTimer = window.setTimeout(() => {
@@ -75,7 +76,7 @@ export function PageLoader() {
 
       <span className="relative block h-1 w-36 overflow-hidden rounded-full bg-white/10 motion-reduce:hidden">
         <span
-          className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-brand-400 animate-loader-shimmer motion-reduce:hidden"
+          className="absolute inset-y-0 left-0 w-1/2 animate-loader-shimmer rounded-full bg-brand-400 motion-reduce:hidden"
           aria-hidden="true"
         />
       </span>

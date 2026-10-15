@@ -211,7 +211,17 @@ export function ProgramCardGrid({ programs }: ProgramCardGridProps) {
     }
     const id = window.setInterval(advance, AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [advance, reduceMotion, paused, modalOpen, dragging, pageVisible, index, measured, maxIndex]);
+  }, [
+    advance,
+    reduceMotion,
+    paused,
+    modalOpen,
+    dragging,
+    pageVisible,
+    index,
+    measured,
+    maxIndex,
+  ]);
 
   // The final slide into the duplicate copy has the same content as page 0, so
   // snap the position back with zero duration the moment that animation ends.

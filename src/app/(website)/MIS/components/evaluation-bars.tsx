@@ -34,12 +34,17 @@ export function EvaluationBars({ items }: EvaluationBarsProps) {
         return (
           <li key={item.label}>
             <div className="flex items-baseline justify-between gap-4">
-              <p className="text-sm font-bold text-foreground sm:text-base">{item.label}</p>
+              <p className="text-sm font-bold text-foreground sm:text-base">
+                {item.label}
+              </p>
               <p className="text-sm font-bold text-brand-600 tabular-nums sm:text-base">
                 {item.percentage}%
               </p>
             </div>
-            <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-muted" role="presentation">
+            <div
+              className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-muted"
+              role="presentation"
+            >
               <motion.div
                 aria-hidden="true"
                 className={

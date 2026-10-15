@@ -44,7 +44,7 @@ export function NavigationProgress() {
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const target = event.target as Element | null;
-      const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!anchor || !isInternalNavigation(anchor, event)) return;
       if (showTimer.current) window.clearTimeout(showTimer.current);
       showTimer.current = window.setTimeout(() => setActive(true), SHOW_DELAY_MS);
@@ -78,7 +78,7 @@ export function NavigationProgress() {
     >
       <span
         className={cn(
-          "absolute inset-y-0 left-0 w-2/5 rounded-full bg-brand-500 animate-progress",
+          "absolute inset-y-0 left-0 w-2/5 animate-progress rounded-full bg-brand-500",
           "shadow-[0_0_8px_rgba(92,184,178,0.8)] transition-opacity duration-200 ease-brand motion-reduce:hidden",
           active ? "opacity-100" : "opacity-0",
         )}

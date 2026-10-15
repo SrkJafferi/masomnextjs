@@ -51,7 +51,12 @@ const og = await sharp(bgSvg)
   .toBuffer();
 
 writeFileSync("public/og-image.png", og);
-console.log("og-image.png", (await sharp(og).metadata()).width, "x", (await sharp(og).metadata()).height);
+console.log(
+  "og-image.png",
+  (await sharp(og).metadata()).width,
+  "x",
+  (await sharp(og).metadata()).height,
+);
 
 // 2. Favicon: true PNG 64x64 from the provided artwork (currently jpeg bytes).
 const favicon = await sharp("public/favicon.png")
@@ -67,4 +72,9 @@ const apple = await sharp("public/favicon.png")
   .png()
   .toBuffer();
 writeFileSync("public/apple-touch-icon.png", apple);
-console.log("apple-touch-icon.png", (await sharp(apple).metadata()).width, "x", (await sharp(apple).metadata()).height);
+console.log(
+  "apple-touch-icon.png",
+  (await sharp(apple).metadata()).width,
+  "x",
+  (await sharp(apple).metadata()).height,
+);

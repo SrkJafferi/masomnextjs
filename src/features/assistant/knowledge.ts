@@ -349,10 +349,45 @@ function tokenize(value: string): string[] {
 
 /** English stop words that would otherwise match every entry. */
 const STOP_WORDS = new Set([
-  "the", "and", "for", "are", "you", "your", "can", "how", "what", "when",
-  "where", "who", "why", "with", "from", "about", "does", "did", "was", "were",
-  "has", "have", "this", "that", "there", "please", "tell", "know", "get",
-  "hai", "hain", "kya", "ka", "ki", "ke", "ko", "me", "mein", "aur",
+  "the",
+  "and",
+  "for",
+  "are",
+  "you",
+  "your",
+  "can",
+  "how",
+  "what",
+  "when",
+  "where",
+  "who",
+  "why",
+  "with",
+  "from",
+  "about",
+  "does",
+  "did",
+  "was",
+  "were",
+  "has",
+  "have",
+  "this",
+  "that",
+  "there",
+  "please",
+  "tell",
+  "know",
+  "get",
+  "hai",
+  "hain",
+  "kya",
+  "ka",
+  "ki",
+  "ke",
+  "ko",
+  "me",
+  "mein",
+  "aur",
 ]);
 
 export type KnowledgeMatch = {
@@ -392,7 +427,12 @@ export function searchKnowledge(topic: string, limit = 3): KnowledgeMatch[] {
     }
 
     if (score > 0) {
-      matches.push({ title: entry.title, path: entry.path, content: entry.content, score });
+      matches.push({
+        title: entry.title,
+        path: entry.path,
+        content: entry.content,
+        score,
+      });
     }
   }
 

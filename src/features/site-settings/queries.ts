@@ -92,8 +92,8 @@ export const getPublicSiteSettings = cache(async (): Promise<PublicSiteSettings>
       popup_frequency:
         row.popup_frequency === "always"
           ? "always"
-          : (row.popup_frequency as PublicSiteSettings["popup_frequency"]) ??
-            SITE_SETTINGS_FALLBACK.popup_frequency,
+          : ((row.popup_frequency as PublicSiteSettings["popup_frequency"]) ??
+            SITE_SETTINGS_FALLBACK.popup_frequency),
       popup_link_url: row.popup_link_url ?? SITE_SETTINGS_FALLBACK.popup_link_url,
     };
   } catch (error) {
@@ -140,7 +140,10 @@ export async function getSiteSettingsRow(): Promise<SiteSettingsRow | null> {
     popup_display_pages:
       row.popup_display_pages ?? SITE_SETTINGS_FALLBACK.popup_display_pages,
     popup_frequency:
-      row.popup_frequency === "always" ? "always" : (row.popup_frequency as SiteSettingsRow["popup_frequency"]) ?? SITE_SETTINGS_FALLBACK.popup_frequency,
+      row.popup_frequency === "always"
+        ? "always"
+        : ((row.popup_frequency as SiteSettingsRow["popup_frequency"]) ??
+          SITE_SETTINGS_FALLBACK.popup_frequency),
     popup_link_url: row.popup_link_url ?? SITE_SETTINGS_FALLBACK.popup_link_url,
     id: row.id ?? "main",
     created_at: row.created_at ?? "",

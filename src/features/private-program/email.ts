@@ -50,7 +50,9 @@ function labelsFor(
 ): string[] {
   // Iterate the option list (not the payload) so the email always lists items
   // in the printed form's order, regardless of click order.
-  return options.filter((option) => selected.includes(option.value)).map((option) => option.label);
+  return options
+    .filter((option) => selected.includes(option.value))
+    .map((option) => option.label);
 }
 
 const yesNo = (selected: readonly string[], value: string) =>
@@ -191,7 +193,13 @@ export function buildPrivateProgramEmail(data: PrivateProgramValues, submittedAt
     }
     textLines.push("");
   }
-  textLines.push(DISCLAIMER, "", OFFICE_NOTE, "", "Source: MASOM Website — Private Program Application");
+  textLines.push(
+    DISCLAIMER,
+    "",
+    OFFICE_NOTE,
+    "",
+    "Source: MASOM Website — Private Program Application",
+  );
   const text = textLines.join("\n");
 
   // --- HTML --------------------------------------------------------------

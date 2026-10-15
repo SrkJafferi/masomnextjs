@@ -83,15 +83,13 @@ function formatRecurrenceDate(iso: string): string {
     timeZone: "UTC",
   });
 }
+
 /**
  * True when the client-side action wrapper reported a stale server/deployment
  * (framework-level Server Action failure caught before the action ran).
  */
 function isStaleServerResult(result: ActionResult): boolean {
-  return (
-    result.status === "error" &&
-    result.message === STALE_SERVER_MESSAGE
-  );
+  return result.status === "error" && result.message === STALE_SERVER_MESSAGE;
 }
 
 /**
@@ -160,8 +158,9 @@ function ProgramForm({
 
   // Poster selection — lifted so a failed submission keeps the pick + preview.
   const [posterFile, setPosterFile] = useState<File | null>(null);
-  const [posterLibraryItem, setPosterLibraryItem] =
-    useState<ProgramPosterMedia | null>(null);
+  const [posterLibraryItem, setPosterLibraryItem] = useState<ProgramPosterMedia | null>(
+    null,
+  );
 
   // Recurrence is create-only. It stays outside the base value echo so a
   // validation error cannot reset the admin's selected month or toggle.
@@ -430,7 +429,11 @@ function ProgramForm({
         {/* Hidden input guarantees a false is submitted when unchecked —
             otherwise FormData would omit the key and the action's
             boolFromForm would default the echo to false. */}
-        <input type="hidden" name="is_published" value={values.is_published ? "true" : "false"} />
+        <input
+          type="hidden"
+          name="is_published"
+          value={values.is_published ? "true" : "false"}
+        />
         <Switch
           id="is_published"
           checked={values.is_published}

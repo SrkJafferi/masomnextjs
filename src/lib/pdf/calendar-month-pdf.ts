@@ -160,8 +160,7 @@ function drawFooter(page: PDFPage, fonts: FontSet, year: number) {
     hour: "numeric",
     minute: "2-digit",
   });
-  const generatedText =
-    `Generated from the live MASOM ${year} calendar on ${generated} at ${generatedTime} — masom.org`;
+  const generatedText = `Generated from the live MASOM ${year} calendar on ${generated} at ${generatedTime} — masom.org`;
   page.drawText(generatedText, {
     x: PAGE_W - MARGIN - fonts.regular.widthOfTextAtSize(generatedText, 7.5),
     y,
@@ -300,10 +299,7 @@ export async function buildMonthlyCalendarPdf(
   const tableTop = PAGE_H - MARGIN - 110;
   const headerH = 18;
   const footerZone = 70;
-  const rowsPerPage = Math.max(
-    1,
-    Math.floor((tableTop - headerH - footerZone) / ROW_H),
-  );
+  const rowsPerPage = Math.max(1, Math.floor((tableTop - headerH - footerZone) / ROW_H));
 
   const dayGroups: CalendarMonthView["days"][] = [];
   for (let i = 0; i < month.days.length; i += rowsPerPage) {

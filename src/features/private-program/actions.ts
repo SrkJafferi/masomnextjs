@@ -42,7 +42,10 @@ import type { PrivateProgramActionResult } from "./types";
 // an application and vice versa. Local development uses a short 2 s window so
 // repeated tests are practical; production always runs the full 20 s window.
 const IS_DEV = process.env.NODE_ENV === "development";
-const privateProgramLimiter = createRateLimiter("private-program", IS_DEV ? 2_000 : 20_000);
+const privateProgramLimiter = createRateLimiter(
+  "private-program",
+  IS_DEV ? 2_000 : 20_000,
+);
 
 // Distinct cookie from the contact form, so submitting one page never
 // invalidates a challenge the visitor is looking at on the other.
@@ -110,8 +113,7 @@ export async function submitPrivateProgramApplication(
   if (!parsed.success) {
     return {
       status: "error",
-      message:
-        parsed.error.issues[0]?.message ?? "Please check the form and try again.",
+      message: parsed.error.issues[0]?.message ?? "Please check the form and try again.",
       fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   }
@@ -122,7 +124,10 @@ export async function submitPrivateProgramApplication(
     return { status: "error", message: "Please answer the security question." };
   }
   if (captchaResult === "wrong") {
-    return { status: "error", message: "Security answer is incorrect. Please try again." };
+    return {
+      status: "error",
+      message: "Security answer is incorrect. Please try again.",
+    };
   }
 
   // 4. Rate-limit CHECK — only ACCEPTED submissions are inside a cooldown.

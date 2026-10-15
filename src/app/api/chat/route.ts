@@ -66,7 +66,10 @@ export async function POST(request: Request) {
     const issue = parsed.error.issues[0];
     const tooLong = issue?.code === "too_big";
     return json(
-      { ok: false, error: tooLong ? ASSISTANT_MESSAGES.tooLong : ASSISTANT_MESSAGES.empty },
+      {
+        ok: false,
+        error: tooLong ? ASSISTANT_MESSAGES.tooLong : ASSISTANT_MESSAGES.empty,
+      },
       400,
     );
   }

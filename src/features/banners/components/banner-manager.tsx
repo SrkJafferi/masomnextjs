@@ -149,7 +149,9 @@ function BannerForm({
               accept="image/png,image/jpeg,image/webp"
               required={!isEdit}
             />
-            <p className="text-xs text-muted-foreground">JPEG, PNG or WebP · up to 5 MB.</p>
+            <p className="text-xs text-muted-foreground">
+              JPEG, PNG or WebP · up to 5 MB.
+            </p>
           </>
         ) : (
           <>

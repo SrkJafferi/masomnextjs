@@ -167,7 +167,8 @@ export async function getAllBanners(): Promise<BannerAdminItem[]> {
   return (data ?? []).map((row) => {
     const banner = {
       ...(row as BannerRow),
-      image_source: ((row as BannerRow).image_source ?? "storage") as BannerRow["image_source"],
+      image_source: ((row as BannerRow).image_source ??
+        "storage") as BannerRow["image_source"],
     };
     return { ...banner, previewUrl: bannerSrc(banner) };
   });
@@ -182,25 +183,25 @@ export async function getAllBanners(): Promise<BannerAdminItem[]> {
  * the sidebar badges. Wrapped in React cache() so the admin layout and the
  * dashboard page share ONE fetch per request instead of duplicating it.
  */
-export const getBannerCounts = cache(async (): Promise<{
-  total: number;
-  active: number;
-}> => {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("banners")
-    .select("is_active");
+export const getBannerCounts = cache(
+  async (): Promise<{
+    total: number;
+    active: number;
+  }> => {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.from("banners").select("is_active");
 
-  if (error) {
-    logCmsError("banners:counts", error);
-    return { total: 0, active: 0 };
-  }
-  const rows = (data ?? []) as Array<{ is_active: boolean }>;
-  return {
-    total: rows.length,
-    active: rows.filter((row) => row.is_active).length,
-  };
-});
+    if (error) {
+      logCmsError("banners:counts", error);
+      return { total: 0, active: 0 };
+    }
+    const rows = (data ?? []) as Array<{ is_active: boolean }>;
+    return {
+      total: rows.length,
+      active: rows.filter((row) => row.is_active).length,
+    };
+  },
+);
 
 export async function getBannerById(id: string): Promise<BannerRow | null> {
   const supabase = await createSupabaseServerClient();

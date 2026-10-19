@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
  * soon as the destination payload arrives — no artificial delay.
  */
 export default function WebsiteLoading() {
-  const logo = siteConfig.assets.logoLight;
+  const logo = siteConfig.assets.logoDark;
 
   return (
     <div

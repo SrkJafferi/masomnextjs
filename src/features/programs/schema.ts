@@ -12,6 +12,8 @@ import {
   type ProgramFormEcho,
 } from "@/lib/cms/validation";
 
+import { dateDurationDays, MAX_DAILY_OCCURRENCES } from "./recurrence";
+
 /**
  * Text/date fields of the Program form (the poster file is validated
  * separately). Shared by the server action (parse + validate) and the client
@@ -38,14 +40,32 @@ export const programFormSchema = z
 
 export type ProgramFormValues = z.infer<typeof programFormSchema>;
 
-/** Version 1 recurrence is intentionally bounded to one calendar month. */
+/** Weekly repeats use a calendar month; daily repeats use an inclusive range. */
 export const programRecurrenceSchema = z
   .object({
     enabled: boolFromForm,
-    month: z.string().trim(),
+    frequency: z.enum(["weekly", "daily"]).default("weekly"),
+    month: z.string().trim().default(""),
+    start_date: z.string().trim().default(""),
+    last_date: z.string().trim().default(""),
   })
   .superRefine((values, context) => {
-    if (values.enabled && !/^\d{4}-(0[1-9]|1[0-2])$/.test(values.month)) {
+    if (!values.enabled) return;
+    if (values.frequency === "daily") {
+      const duration = dateDurationDays(values.start_date, values.last_date);
+      if (duration === null || duration < 0 || duration >= MAX_DAILY_OCCURRENCES) {
+        context.addIssue({
+          code: "custom",
+          path: ["last_date"],
+          message:
+            duration === null
+              ? "Choose valid start and last repeat dates."
+              : duration < 0
+                ? "Last repeat date cannot be before the start date."
+                : `Daily repeats can include at most ${MAX_DAILY_OCCURRENCES} dates.`,
+        });
+      }
+    } else if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(values.month)) {
       context.addIssue({
         code: "custom",
         path: ["month"],

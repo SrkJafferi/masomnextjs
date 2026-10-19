@@ -1,6 +1,8 @@
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTH_ONLY_RE = /^(\d{4})-(\d{2})$/;
 
+export const MAX_DAILY_OCCURRENCES = 366;
+
 type DateParts = { year: number; month: number; day: number };
 
 function pad(value: number): string {
@@ -79,6 +81,20 @@ export function generateWeeklyOccurrenceDates(
     dates.push(`${target.year}-${pad(target.month)}-${pad(day)}`);
   }
   return dates;
+}
+
+/** Every calendar date in an inclusive, bounded range, independent of timezone. */
+export function generateDailyOccurrenceDates(
+  startDate: string,
+  lastDate: string,
+): string[] {
+  const duration = dateDurationDays(startDate, lastDate);
+  if (duration === null || duration < 0 || duration >= MAX_DAILY_OCCURRENCES) {
+    return [];
+  }
+  return Array.from({ length: duration + 1 }, (_, index) =>
+    addCalendarDays(startDate, index)!,
+  );
 }
 
 /** Whole calendar-day duration between valid date-only values. */

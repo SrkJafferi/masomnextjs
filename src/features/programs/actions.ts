@@ -18,7 +18,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { listProgramPosterMedia } from "./media";
 import {
+  generateDailyOccurrenceDates,
   generateWeeklyOccurrenceDates,
+  MAX_DAILY_OCCURRENCES,
   occurrenceEndDate,
   programOccurrenceKey,
 } from "./recurrence";
@@ -262,7 +264,10 @@ export async function createProgram(
 
     const recurrence = programRecurrenceSchema.safeParse({
       enabled: formData.get("repeat_enabled"),
+      frequency: formData.get("recurrence_frequency") ?? "weekly",
       month: formData.get("recurrence_month") ?? "",
+      start_date: parsed.data.start_date,
+      last_date: formData.get("recurrence_last_date") ?? "",
     });
     if (!recurrence.success) {
       const first = recurrence.error.issues[0]?.message ?? "Invalid recurrence.";
@@ -281,21 +286,25 @@ export async function createProgram(
     let skippedCount = 0;
 
     if (recurrence.data.enabled) {
-      occurrenceDates = generateWeeklyOccurrenceDates(
-        parsed.data.start_date,
-        recurrence.data.month,
-      );
-      // A weekday can occur only four or five times in one month. The upper
-      // bound is deliberately defensive so malformed input can never create a
-      // large batch if recurrence modes expand later.
-      if (occurrenceDates.length < 4 || occurrenceDates.length > 5) {
+      const daily = recurrence.data.frequency === "daily";
+      occurrenceDates = daily
+        ? generateDailyOccurrenceDates(parsed.data.start_date, recurrence.data.last_date)
+        : generateWeeklyOccurrenceDates(parsed.data.start_date, recurrence.data.month);
+      const minOccurrences = daily ? 1 : 4;
+      const maxOccurrences = daily ? MAX_DAILY_OCCURRENCES : 5;
+      if (
+        occurrenceDates.length < minOccurrences ||
+        occurrenceDates.length > maxOccurrences
+      ) {
         return fail({
           correlationId,
           operation,
           stage: "validation",
           errorCode: "RECURRENCE_INVALID",
           detail: `generated ${occurrenceDates.length} dates`,
-          userMessage: "Could not generate weekly dates for the selected month.",
+          userMessage: daily
+            ? "Could not generate daily dates for the selected range."
+            : "Could not generate weekly dates for the selected month.",
           values: stringEntries(formData),
         });
       }

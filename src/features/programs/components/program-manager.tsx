@@ -45,7 +45,10 @@ import {
 
 import { ProgramPosterField } from "./program-poster-field";
 import {
+  addCalendarDays,
+  generateDailyOccurrenceDates,
   generateWeeklyOccurrenceDates,
+  MAX_DAILY_OCCURRENCES,
   programOccurrenceKey,
   weekdayName,
 } from "../recurrence";
@@ -163,9 +166,13 @@ function ProgramForm({
   );
 
   // Recurrence is create-only. It stays outside the base value echo so a
-  // validation error cannot reset the admin's selected month or toggle.
+  // validation error cannot reset the admin's repeat settings.
   const [repeatEnabled, setRepeatEnabled] = useState(false);
+  const [recurrenceFrequency, setRecurrenceFrequency] = useState<"weekly" | "daily">(
+    "weekly",
+  );
   const [recurrenceMonth, setRecurrenceMonth] = useState("");
+  const [recurrenceLastDate, setRecurrenceLastDate] = useState("");
 
   useEffect(() => {
     if (repeatEnabled && values.start_date && !recurrenceMonth) {
@@ -176,9 +183,17 @@ function ProgramForm({
   const recurrenceDates = useMemo(
     () =>
       repeatEnabled
-        ? generateWeeklyOccurrenceDates(values.start_date, recurrenceMonth)
+        ? recurrenceFrequency === "daily"
+          ? generateDailyOccurrenceDates(values.start_date, recurrenceLastDate)
+          : generateWeeklyOccurrenceDates(values.start_date, recurrenceMonth)
         : [],
-    [repeatEnabled, recurrenceMonth, values.start_date],
+    [
+      repeatEnabled,
+      recurrenceFrequency,
+      recurrenceMonth,
+      recurrenceLastDate,
+      values.start_date,
+    ],
   );
   const existingOccurrenceKeys = useMemo(
     () =>
@@ -242,7 +257,11 @@ function ProgramForm({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="end_date">End date (optional)</Label>
+          <Label htmlFor="end_date">
+            {repeatEnabled && recurrenceFrequency === "daily"
+              ? "Occurrence end date (optional)"
+              : "End date (optional)"}
+          </Label>
           <Input
             id="end_date"
             name="end_date"
@@ -289,7 +308,7 @@ function ProgramForm({
             <div>
               <Label htmlFor="repeat_enabled">Repeat this program</Label>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Create each weekly occurrence for one selected month.
+                Create weekly or daily occurrences of the same program.
               </p>
             </div>
           </div>
@@ -297,34 +316,85 @@ function ProgramForm({
           {repeatEnabled ? (
             <div className="space-y-4 border-t border-border/70 pt-4">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Repeat</p>
-                  <p className="mt-1 text-sm font-semibold text-foreground">Weekly</p>
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="recurrence_frequency"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Repeat
+                  </Label>
+                  <select
+                    id="recurrence_frequency"
+                    name="recurrence_frequency"
+                    value={recurrenceFrequency}
+                    onChange={(event) =>
+                      setRecurrenceFrequency(
+                        event.target.value === "daily" ? "daily" : "weekly",
+                      )
+                    }
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <option value="weekly">Weekly</option>
+                    <option value="daily">Daily</option>
+                  </select>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">Repeats on</p>
                   <p className="mt-1 text-sm font-semibold text-foreground">
-                    {weekdayName(values.start_date) ?? "Select a start date"}
+                    {recurrenceFrequency === "daily"
+                      ? "Every day"
+                      : (weekdayName(values.start_date) ?? "Select a start date")}
                   </p>
                 </div>
                 <div className="space-y-1.5">
                   <Label
-                    htmlFor="recurrence_month"
+                    htmlFor={
+                      recurrenceFrequency === "daily"
+                        ? "recurrence_last_date"
+                        : "recurrence_month"
+                    }
                     className="text-xs text-muted-foreground"
                   >
-                    Generate for
+                    {recurrenceFrequency === "daily"
+                      ? "Last repeat date"
+                      : "Generate for"}
                   </Label>
-                  <Input
-                    id="recurrence_month"
-                    name="recurrence_month"
-                    type="month"
-                    value={recurrenceMonth}
-                    onChange={(event) => setRecurrenceMonth(event.target.value)}
-                    required={repeatEnabled}
-                    className="h-9"
-                  />
+                  {recurrenceFrequency === "daily" ? (
+                    <Input
+                      id="recurrence_last_date"
+                      name="recurrence_last_date"
+                      type="date"
+                      value={recurrenceLastDate}
+                      onChange={(event) => setRecurrenceLastDate(event.target.value)}
+                      min={values.start_date || undefined}
+                      max={
+                        addCalendarDays(values.start_date, MAX_DAILY_OCCURRENCES - 1) ??
+                        undefined
+                      }
+                      required
+                      className="h-9"
+                    />
+                  ) : (
+                    <Input
+                      id="recurrence_month"
+                      name="recurrence_month"
+                      type="month"
+                      value={recurrenceMonth}
+                      onChange={(event) => setRecurrenceMonth(event.target.value)}
+                      required={repeatEnabled}
+                      className="h-9"
+                    />
+                  )}
                 </div>
               </div>
+
+              {recurrenceFrequency === "daily" ? (
+                <p className="text-xs text-muted-foreground">
+                  Includes the start date and last repeat date, with the same time and
+                  poster each day. The occurrence end date above sets each program&apos;s
+                  duration. You can generate up to {MAX_DAILY_OCCURRENCES} dates.
+                </p>
+              ) : null}
 
               <div className="rounded-lg border border-brand-500/20 bg-card p-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -369,7 +439,9 @@ function ProgramForm({
                   </>
                 ) : (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Select a valid start date and month to preview the exact dates.
+                    {recurrenceFrequency === "daily"
+                      ? `Choose a valid start and last repeat date (up to ${MAX_DAILY_OCCURRENCES} dates) to preview the exact dates.`
+                      : "Select a valid start date and month to preview the exact dates."}
                   </p>
                 )}
               </div>

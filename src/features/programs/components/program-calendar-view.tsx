@@ -2,10 +2,18 @@
 
 import { CalendarDaysIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ProgramDialog } from "@/features/home/components/program-card-grid";
-import type { ProgramCard } from "@/features/programs/types";
+import {
+  calendarSelectionUrl,
+  filterCalendarPrograms,
+  nextProgramBoundary,
+  parseProgramView,
+  prepareCalendarPrograms,
+  type CalendarProgram,
+  type ProgramView,
+} from "@/features/programs/calendar-filter";
 
 const MONTHS = [
   "January",
@@ -26,7 +34,10 @@ type ProgramCalendarViewProps = {
   year: number;
   month: number;
   years: number[];
-  programs: ProgramCard[];
+  programs: CalendarProgram[];
+  initialNow: number;
+  initialView: ProgramView;
+  initialQuery: string;
 };
 
 const selectClassName =
@@ -37,30 +48,60 @@ export function ProgramCalendarView({
   month,
   years,
   programs,
+  initialNow,
+  initialView,
+  initialQuery,
 }: ProgramCalendarViewProps) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const [view, setView] = useState<ProgramView>(initialView);
+  // Server and first client render use the same instant, avoiding hydration drift.
+  const [now, setNow] = useState(initialNow);
+  const timedPrograms = useMemo(() => prepareCalendarPrograms(programs), [programs]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return programs;
-    return programs.filter((program) => {
-      if (program.title?.toLowerCase().includes(q)) return true;
-      return program.description?.toLowerCase().includes(q) ?? false;
-    });
-  }, [programs, query]);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      clearTimeout(timer);
+      const instant = Date.now();
+      setNow(instant);
+      const next = nextProgramBoundary(timedPrograms, instant);
+      if (Number.isFinite(next)) {
+        // Browser timeouts cap at ~24 days. Re-arm long waits without a busy interval.
+        timer = setTimeout(refresh, Math.min(next - instant + 25, 2_147_483_647));
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [timedPrograms]);
+
+  const filtered = useMemo(
+    () => filterCalendarPrograms(timedPrograms, { year, month, view, query, now }),
+    [timedPrograms, year, month, view, query, now],
+  );
 
   const monthName = MONTHS[month - 1];
   const searching = query.trim().length > 0;
 
   const changeSelection = (nextYear: number, nextMonth: number) => {
-    router.push(`/events-schedule?year=${nextYear}&month=${nextMonth}`);
+    router.push(calendarSelectionUrl(nextYear, nextMonth, view, query), {
+      scroll: false,
+    });
   };
 
   return (
     <div>
       {/* Controls */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
             <label htmlFor="calendar-year" className="sr-only">
@@ -105,9 +146,28 @@ export function ProgramCalendarView({
               aria-hidden="true"
             />
           </div>
+          <div className="relative">
+            <label htmlFor="calendar-view" className="sr-only">
+              Program view
+            </label>
+            <select
+              id="calendar-view"
+              value={view}
+              onChange={(event) => setView(parseProgramView(event.target.value))}
+              className={selectClassName}
+            >
+              <option value="upcoming">Upcoming Programs</option>
+              <option value="past">Past Programs</option>
+              <option value="all">All Programs</option>
+            </select>
+            <ChevronDownIcon
+              className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full lg:w-72 lg:shrink-0">
           <label htmlFor="calendar-search" className="sr-only">
             Search events
           </label>
@@ -131,6 +191,7 @@ export function ProgramCalendarView({
         {searching
           ? `${filtered.length} program${filtered.length === 1 ? "" : "s"} matching “${query.trim()}” in ${monthName} ${year}`
           : `${filtered.length} program${filtered.length === 1 ? "" : "s"} in ${monthName} ${year}`}
+        {` · ${view === "all" ? "All Programs" : view === "past" ? "Past Programs" : "Upcoming Programs"}`}
       </p>
 
       {/* Grid / empty states */}
@@ -148,13 +209,35 @@ export function ProgramCalendarView({
           <p className="font-heading text-lg font-bold text-foreground">
             {searching
               ? "No programs found for your search."
-              : `No programs scheduled for ${monthName} ${year}.`}
+              : `No ${view === "all" ? "" : `${view} `}programs for ${monthName} ${year}.`}
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
             {searching
-              ? "Try a different search term or browse another month."
-              : "Check back soon — new programs are added regularly."}
+              ? "Try another search term or view all programs in this month."
+              : view === "upcoming"
+                ? "View all programs to see completed events in this month, or choose another month."
+                : "Choose another view or month to find more programs."}
           </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {view !== "all" && (
+              <button
+                type="button"
+                onClick={() => setView("all")}
+                className="rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground hover:border-brand-500/40 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                Show all programs
+              </button>
+            )}
+            {searching && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground hover:border-brand-500/40 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                Clear search
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

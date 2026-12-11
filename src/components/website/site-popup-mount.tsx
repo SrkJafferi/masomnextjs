@@ -1,4 +1,5 @@
 import { getPublicSiteSettings } from "@/features/site-settings/queries";
+import { resolveImageSrc } from "@/lib/media/storage";
 
 import { SitePopup, type SitePopupConfig } from "./site-popup";
 
@@ -16,9 +17,7 @@ export async function SitePopupMount() {
 
   const config: SitePopupConfig = {
     enabled: settings.popup_enabled,
-    imageUrl: settings.popup_image_url
-      ? resolvePopupImageSrc(settings.popup_image_url)
-      : "",
+    imageUrl: resolveImageSrc("popup", settings.popup_image_url) ?? "",
     delaySeconds: settings.popup_delay_seconds,
     displayPages: settings.popup_display_pages ?? [],
     frequency:
@@ -27,17 +26,4 @@ export async function SitePopupMount() {
   };
 
   return <SitePopup config={config} />;
-}
-
-/**
- * Popup artwork src: absolute https URL passthrough; storage object paths
- * resolve to the public 'popup' bucket URL (same convention as
- * lib/media/storage.resolveImageSrc, kept inline here because that helper is
- * server-only and this module must be importable from a client component).
- */
-function resolvePopupImageSrc(path: string): string {
-  if (/^https?:\/\//i.test(path) || path.startsWith("/")) return path;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!supabaseUrl) return path;
-  return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/popup/${encodeURI(path)}`;
 }

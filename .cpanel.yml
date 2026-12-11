@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - >-
+      /opt/cpanel/ea-nodejs22/bin/node --disable-wasm-trap-handler deploy/cpanel.cjs
+      "$HOME/masom-app"

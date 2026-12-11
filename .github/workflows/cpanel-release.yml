@@ -1,0 +1,101 @@
+name: Build cPanel release
+
+on:
+  push:
+    branches: [codex/cpanel-deploy]
+  workflow_dispatch:
+
+concurrency:
+  group: cpanel-release-${{ github.sha }}
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/codex/cpanel-deploy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      RELEASE_ASSET: nextjs-linux-x64.tar.gz
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - run: npm ci
+
+      - name: Build the standalone server
+        env:
+          CPANEL_BUILD: "1"
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_ANON_KEY: cpanel-build-placeholder
+        run: npm run build
+
+      - name: Package and stage the runtime
+        run: |
+          standalone=.next/standalone
+          test -f "$standalone/server.js"
+          mkdir -p "$standalone/public" "$standalone/.next/static" "$RUNNER_TEMP/assets"
+          cp -a public/. "$standalone/public/"
+          cp -a .next/static/. "$standalone/.next/static/"
+          printf '%s\n' "$GITHUB_SHA" > "$standalone/RELEASE_COMMIT"
+          tar --exclude='./node_modules/@next/swc-*' --exclude='./.next/cache' \
+            -czf "$RUNNER_TEMP/assets/$RELEASE_ASSET" -C "$standalone" .
+          tar -tzf "$RUNNER_TEMP/assets/$RELEASE_ASSET" > "$RUNNER_TEMP/release-files.txt"
+          if grep -E '(^|/)(\.env(\.[^/]*)?|[^/]+\.dump(\.partial)?|[^/]+\.sql\.gz|next-swc\.[^/]+\.node)$' "$RUNNER_TEMP/release-files.txt"; then
+            echo 'An environment file, database dump or build compiler was found in the archive.' >&2
+            exit 1
+          fi
+          (cd "$RUNNER_TEMP/assets" && sha256sum "$RELEASE_ASSET" > "$RELEASE_ASSET.sha256")
+          node deploy/cpanel.cjs "$RUNNER_TEMP/cpanel-smoke" "$GITHUB_REPOSITORY" "$RUNNER_TEMP/assets"
+
+      - name: Test the packaged server on AlmaLinux 8.10
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$(command -v node):/usr/local/bin/node:ro" \
+            -v "$RUNNER_TEMP/cpanel-smoke:/app" \
+            -v "$GITHUB_WORKSPACE/deploy/cpanel-smoke.mjs:/cpanel-smoke.mjs:ro" \
+            almalinux:8.10 bash -euc '
+              test "$(getconf GNU_LIBC_VERSION)" = "glibc 2.28"
+              test "$(node --version)" = "v22.23.4"
+              ulimit -v 8388608
+              printf "%s / %s / virtual memory limit %s KiB\n" "$(getconf GNU_LIBC_VERSION)" "$(node --version)" "$(ulimit -v)"
+              node --disable-wasm-trap-handler /cpanel-smoke.mjs /app
+            '
+
+      - name: Upload the verified archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpanel-${{ github.sha }}
+          path: ${{ runner.temp }}/assets
+          if-no-files-found: error
+
+      - name: Publish the verified release for this commit
+        if: vars.CPANEL_PUBLISH_RELEASES == 'true' && github.event.repository.private == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="cpanel-$GITHUB_SHA"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" \
+              "$RUNNER_TEMP/assets/$RELEASE_ASSET" "$RUNNER_TEMP/assets/$RELEASE_ASSET.sha256" \
+              --target "$GITHUB_SHA" --title "cPanel ${GITHUB_SHA:0:12}" \
+              --notes "Verified on AlmaLinux 8.10, GLIBC 2.28, and Node.js 22.23.4." \
+              --prerelease --latest=false
+          fi
+
+      - name: Verify the published download
+        if: vars.CPANEL_PUBLISH_RELEASES == 'true' && github.event.repository.private == false
+        run: |
+          for attempt in 1 2 3; do
+            if node --disable-wasm-trap-handler deploy/cpanel.cjs "$RUNNER_TEMP/cpanel-download" "$GITHUB_REPOSITORY"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

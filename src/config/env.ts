@@ -32,14 +32,17 @@ export function getSiteUrl(): string {
 }
 
 export function getSupabasePublicEnv(): SupabasePublicEnv {
-  const parsed = supabasePublicSchema.safeParse({
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  });
+  const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const parsed = supabasePublicSchema.safeParse(
+    publicUrl && publicKey
+      ? { url: publicUrl, anonKey: publicKey }
+      : { url: process.env.SUPABASE_URL, anonKey: process.env.SUPABASE_ANON_KEY },
+  );
 
   if (!parsed.success) {
     throw new Error(
-      "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.",
+      "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, or SUPABASE_URL and SUPABASE_ANON_KEY on the server.",
     );
   }
 

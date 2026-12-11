@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  ...(process.env.CPANEL_BUILD === "1" && {
+    output: "standalone",
+    outputFileTracingExcludes: {
+      "/*": ["./supabase/backups/**/*", "./exports/**/*", "./.env*"],
+    },
+  }),
   allowedDevOrigins: [".monkeycode-ai.live"],
   // Server Actions carry the Program poster upload. Next.js's default 1 MB
   // action body limit rejects anything larger with "Body exceeded 1 MB limit"

@@ -65,7 +65,7 @@ async function getRequestMetadata(): Promise<{
 
 /**
  * Records a successful admin sign-in (IP + geo + time) through the
- * security-definer RPC. Called by the server action only AFTER authentication
+ * security-definer RPC. Called by the session handler only AFTER authentication
  * succeeds. Best-effort: a failure is logged but never blocks the sign-in.
  */
 export async function recordAdminLogin(): Promise<void> {

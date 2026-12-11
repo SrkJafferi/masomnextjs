@@ -4,15 +4,10 @@ import { redirect } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/brand-logo";
-import { signOutAction } from "@/features/auth/actions";
+import { ADMIN_SESSION_PATH, getAdminDestination } from "@/features/auth/paths";
+import { getLoginError } from "@/features/auth/schema";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getAuthContext } from "@/features/auth/session";
-
-function safeRedirect(value: string | undefined): string {
-  return value && value.startsWith("/admin") && !value.startsWith("//")
-    ? value
-    : "/admin";
-}
 
 export default async function AdminLoginPage({
   searchParams,
@@ -20,7 +15,7 @@ export default async function AdminLoginPage({
   searchParams: Promise<{ redirectTo?: string; error?: string }>;
 }) {
   const params = await searchParams;
-  const redirectTo = safeRedirect(params.redirectTo);
+  const redirectTo = getAdminDestination(params.redirectTo);
   const { user, isAdmin } = await getAuthContext();
 
   if (user && isAdmin) {
@@ -72,7 +67,8 @@ export default async function AdminLoginPage({
               <p className="text-sm text-white/60">
                 Please contact the site administrator to be granted access.
               </p>
-              <form action={signOutAction}>
+              <form action={ADMIN_SESSION_PATH} method="post">
+                <input type="hidden" name="intent" value="sign-out" />
                 <Button
                   type="submit"
                   variant="outline"
@@ -83,7 +79,7 @@ export default async function AdminLoginPage({
               </form>
             </div>
           ) : (
-            <LoginForm redirectTo={redirectTo} />
+            <LoginForm redirectTo={redirectTo} error={getLoginError(params.error)} />
           )}
         </div>
       </div>

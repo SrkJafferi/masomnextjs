@@ -1,10 +1,9 @@
 "use client";
 
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from "lucide-react";
-import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState } from "react";
 
-import { signInAction, type LoginState } from "@/features/auth/actions";
+import { ADMIN_SESSION_PATH } from "@/features/auth/paths";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,8 +13,7 @@ const fieldClassName =
   "placeholder:text-white/40 focus-visible:border-brand-400 focus-visible:ring-brand-400/30 " +
   "focus-visible:bg-white/15";
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ pending }: { pending: boolean }) {
   return (
     <Button
       type="submit"
@@ -28,12 +26,17 @@ function SubmitButton() {
   );
 }
 
-export function LoginForm({ redirectTo }: { redirectTo: string }) {
-  const [state, formAction] = useActionState<LoginState, FormData>(signInAction, {});
+export function LoginForm({ redirectTo, error }: { redirectTo: string; error?: string }) {
+  const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form
+      action={ADMIN_SESSION_PATH}
+      method="post"
+      onSubmit={() => setPending(true)}
+      className="space-y-5"
+    >
       <input type="hidden" name="redirectTo" value={redirectTo} />
 
       <div className="space-y-2">
@@ -89,16 +92,16 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         </div>
       </div>
 
-      {state.error ? (
+      {error ? (
         <p
           role="alert"
           className="rounded-lg bg-destructive/20 px-3 py-2 text-sm font-medium text-red-200"
         >
-          {state.error}
+          {error}
         </p>
       ) : null}
 
-      <SubmitButton />
+      <SubmitButton pending={pending} />
     </form>
   );
 }

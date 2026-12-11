@@ -2,9 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getSupabasePublicEnv } from "@/config/env";
+import { ADMIN_LOGIN_PATH } from "@/features/auth/paths";
 
 const ADMIN_PREFIX = "/admin";
-const LOGIN_PATH = "/admin/login";
 
 /**
  * Gates the admin area. Role-based authorization is NOT done here (that lives
@@ -29,6 +29,7 @@ export async function updateSession(request: NextRequest) {
   const { url, anonKey } = getSupabasePublicEnv();
 
   const supabase = createServerClient(url, anonKey, {
+    cookieOptions: { secure: process.env.MASOM_APP_ORIGIN?.startsWith("https://") },
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -46,7 +47,7 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAdminRoute =
     pathname === ADMIN_PREFIX || pathname.startsWith(`${ADMIN_PREFIX}/`);
-  const isLoginRoute = pathname === LOGIN_PATH;
+  const isLoginRoute = pathname === ADMIN_LOGIN_PATH;
 
   if (isAdminRoute && !isLoginRoute) {
     // Fast path: signature-verified JWT claims via the cached JWKS. Public
@@ -68,7 +69,7 @@ export async function updateSession(request: NextRequest) {
       // Passenger can give Next.js the loopback origin instead of the public host.
       const publicOrigin = process.env.MASOM_APP_ORIGIN;
       const redirectUrl = publicOrigin ? new URL(publicOrigin) : request.nextUrl.clone();
-      redirectUrl.pathname = LOGIN_PATH;
+      redirectUrl.pathname = ADMIN_LOGIN_PATH;
       redirectUrl.search = "";
       redirectUrl.searchParams.set("redirectTo", pathname);
       return NextResponse.redirect(redirectUrl);

@@ -47,15 +47,15 @@ memory limit.
    `NODE_OPTIONS=--disable-wasm-trap-handler`, `SUPABASE_URL`,
    `SUPABASE_ANON_KEY` for the intended environment. Set `MASOM_APP_ORIGIN` to
    the public origin (for example `https://dev.masom.com`) for admin redirects.
-   On staging, set
-   `MASOM_READ_ONLY=1` to block form submissions and set a noindex header on page
-   responses. Configure the server-side `SUPABASE_SERVICE_ROLE_KEY` only for an
+   On staging, set `MASOM_READ_ONLY=1` for admin sign-in and sign-out with
+   read-only CMS access and a noindex header on page responses. Configure the
+   server-side `SUPABASE_SERVICE_ROLE_KEY` only for an
    environment that should accept writes. Copy the applicable YouTube, Resend and AI variables
    from `.env.example` into Application Manager. The application root and Git
    checkout belong outside the public document root.
 6. On staging, verify HTTPS, the homepage, events, CSS and images, then verify
-   the admin login page and guest redirect. Use a separate Supabase project with
-   test records for sign-in and write checks. Confirm the site works on Apache
+   the admin guest redirect and sign-in. Use a separate Supabase project with
+   test records for CMS write checks. Confirm the site works on Apache
    and Passenger before pointing the
    public domain to the VPS.
 

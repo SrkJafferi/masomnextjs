@@ -22,20 +22,86 @@ const announcement = {
   expires_at: null,
 };
 
-const fixture = createServer((request, response) => {
-  const { pathname } = new URL(request.url, base);
-  if (request.method !== "GET" || request.headers.apikey !== fixtureKey) {
+const testUser = {
+  id: "ee54363b-3c91-44c5-bdc5-646164aa96db",
+  aud: "authenticated",
+  role: "authenticated",
+  email: "admin@masom.example",
+  app_metadata: { provider: "email" },
+  user_metadata: {},
+  created_at: "2025-01-01T00:00:00Z",
+};
+const password = "synthetic-ci-password";
+const accessToken = [
+  { alg: "HS256", typ: "JWT" },
+  {
+    sub: testUser.id,
+    aud: testUser.aud,
+    role: testUser.role,
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  },
+  "test-signature",
+]
+  .map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
+  .join(".");
+let signedOut = false;
+let unexpectedWrites = 0;
+
+function json(response, status, body) {
+  response.writeHead(status, { "Content-Type": "application/json" });
+  response.end(JSON.stringify(body));
+}
+
+const fixture = createServer(async (request, response) => {
+  const { pathname, searchParams } = new URL(request.url, base);
+  if (request.headers.apikey !== fixtureKey) {
     response.writeHead(403).end();
+    return;
+  }
+  if (pathname === "/auth/v1/token" && request.method === "POST") {
+    let raw = "";
+    for await (const chunk of request) raw += chunk;
+    const input = JSON.parse(raw);
+    if (
+      searchParams.get("grant_type") !== "password" ||
+      input.email !== testUser.email ||
+      input.password !== password
+    ) {
+      json(response, 400, { code: "invalid_credentials", message: "Invalid login" });
+      return;
+    }
+    json(response, 200, {
+      access_token: accessToken,
+      refresh_token: "fixture-refresh-token",
+      token_type: "bearer",
+      expires_in: 3600,
+      user: testUser,
+    });
+    return;
+  }
+  const authenticated = request.headers.authorization === `Bearer ${accessToken}`;
+  if (pathname === "/auth/v1/logout" && request.method === "POST") {
+    signedOut = authenticated && searchParams.get("scope") === "local";
+    response.writeHead(signedOut ? 204 : 403).end();
+    return;
+  }
+  if (request.method !== "GET") {
+    unexpectedWrites++;
+    response.writeHead(403).end();
+    return;
+  }
+  if (pathname === "/auth/v1/user") {
+    json(response, authenticated ? 200 : 401, authenticated ? testUser : {});
     return;
   }
   if (!pathname.startsWith("/rest/v1/")) {
     response.writeHead(404).end();
     return;
   }
-
-  const rows = pathname === "/rest/v1/announcements" ? [announcement] : [];
-  response.writeHead(200, { "Content-Type": "application/json" });
-  response.end(JSON.stringify(rows));
+  let rows = [];
+  if (pathname === "/rest/v1/announcements") rows = [announcement];
+  if (pathname === "/rest/v1/profiles" && authenticated) rows = [{ role: "admin" }];
+  json(response, 200, rows);
 });
 fixture.listen(0, "127.0.0.1");
 await once(fixture, "listening");
@@ -110,9 +176,66 @@ try {
   assert.equal(loginUrl.origin, publicOrigin, "Guest redirect uses the public hostname");
   assert.equal(loginUrl.pathname, "/admin/login");
   assert.equal(loginUrl.searchParams.get("redirectTo"), "/admin");
-  const login = await request(loginUrl.pathname + loginUrl.search);
+  const insecureLogin = await request(loginUrl.pathname + loginUrl.search);
+  assert.equal(insecureLogin.status, 307, "HTTP login upgrades to HTTPS");
+  assert.equal(insecureLogin.headers.get("location"), loginUrl.href);
+  await insecureLogin.text();
+
+  const httpsHeaders = { "X-Forwarded-Proto": "https" };
+  const login = await request(loginUrl.pathname + loginUrl.search, httpsHeaders);
   assert.equal(login.status, 200, "Admin login");
-  assert.ok((await login.text()).includes("Welcome back"), "Expected the login form");
+  assert.ok((await login.text()).includes('action="/api/admin/session"'), "Login form");
+
+  function postSession(fields, origin = publicOrigin, cookie = "") {
+    return fetch(`${base}/api/admin/session`, {
+      method: "POST",
+      headers: { ...httpsHeaders, Origin: origin, Cookie: cookie },
+      body: new URLSearchParams(fields),
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+    });
+  }
+
+  const foreign = await postSession({}, "https://unrelated.example");
+  assert.equal(foreign.status, 403, "Cross-origin sign-in is denied");
+  await foreign.text();
+
+  const badLogin = await postSession({
+    email: testUser.email,
+    password: "wrong-password",
+  });
+  assert.equal(badLogin.status, 303, "Invalid sign-in returns to the form");
+  const badLoginUrl = new URL(badLogin.headers.get("location"));
+  assert.equal(badLoginUrl.searchParams.get("error"), "credentials");
+  await badLogin.text();
+  const retry = await request(badLoginUrl.pathname + badLoginUrl.search, httpsHeaders);
+  assert.equal(retry.status, 200, "Login error page");
+  assert.ok((await retry.text()).includes("Incorrect email or password."));
+
+  const successful = await postSession({
+    email: testUser.email,
+    password,
+    redirectTo: "/admin/programs",
+  });
+  assert.equal(successful.status, 303, "Successful sign-in redirects");
+  assert.equal(successful.headers.get("location"), publicOrigin + "/admin/programs");
+  const sessionCookies = successful.headers.getSetCookie();
+  assert.ok(sessionCookies.some((cookie) => /; Secure(?:;|$)/i.test(cookie)));
+  const cookie = sessionCookies.map((value) => value.split(";")[0]).join("; ");
+  assert.ok(cookie, "Supabase session cookie");
+  await successful.text();
+
+  const knownAdmin = await request("/admin/login", { ...httpsHeaders, Cookie: cookie });
+  assert.equal(knownAdmin.status, 307, "The login page recognizes the signed-in admin");
+  assert.equal(new URL(knownAdmin.headers.get("location"), base).pathname, "/admin");
+  await knownAdmin.text();
+
+  const logout = await postSession({ intent: "sign-out" }, publicOrigin, cookie);
+  assert.equal(logout.status, 303, "Signed-out session returns to the login page");
+  assert.equal(logout.headers.get("location"), publicOrigin + "/admin/login");
+  assert.ok(signedOut, "Staging signs out only the active session");
+  assert.equal(unexpectedWrites, 0, "No app data writes occur during authentication");
+  await logout.text();
 
   const image = await request("/_next/image?url=%2Fbrand%2Flogin-mosque.jpg&w=640&q=75", {
     Accept: "image/webp",

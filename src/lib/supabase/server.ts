@@ -8,6 +8,7 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
+    cookieOptions: { secure: process.env.MASOM_APP_ORIGIN?.startsWith("https://") },
     cookies: {
       getAll() {
         return cookieStore.getAll();

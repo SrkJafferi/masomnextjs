@@ -18,11 +18,11 @@ import {
 } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useFormStatus } from "react-dom";
+import { useState } from "react";
 import type { ComponentType, SVGProps } from "react";
 
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { signOutAction } from "@/features/auth/actions";
+import { ADMIN_SESSION_PATH } from "@/features/auth/paths";
 import type { AdminCounts } from "@/components/admin/admin-shell";
 import { cn } from "@/lib/utils";
 
@@ -261,8 +261,7 @@ export function SidebarNav({
   );
 }
 
-function SignOutRow({ collapsed }: { collapsed: boolean }) {
-  const { pending } = useFormStatus();
+function SignOutRow({ collapsed, pending }: { collapsed: boolean; pending: boolean }) {
   return (
     <button
       type="submit"
@@ -300,6 +299,7 @@ export function SidebarBottom({
   displayName: string;
   userEmail: string;
 }) {
+  const [signingOut, setSigningOut] = useState(false);
   const initials =
     displayName === "Administrator"
       ? userEmail.replace(/@.*$/, "").slice(0, 2).toUpperCase() || "AD"
@@ -342,8 +342,14 @@ export function SidebarBottom({
         ) : null}
       </div>
 
-      <form action={signOutAction} className={cn(collapsed && "flex justify-center")}>
-        <SignOutRow collapsed={collapsed} />
+      <form
+        action={ADMIN_SESSION_PATH}
+        method="post"
+        onSubmit={() => setSigningOut(true)}
+        className={cn(collapsed && "flex justify-center")}
+      >
+        <input type="hidden" name="intent" value="sign-out" />
+        <SignOutRow collapsed={collapsed} pending={signingOut} />
       </form>
     </div>
   );

@@ -65,7 +65,9 @@ export async function updateSession(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      const redirectUrl = request.nextUrl.clone();
+      // Passenger can give Next.js the loopback origin instead of the public host.
+      const publicOrigin = process.env.MASOM_APP_ORIGIN;
+      const redirectUrl = publicOrigin ? new URL(publicOrigin) : request.nextUrl.clone();
       redirectUrl.pathname = LOGIN_PATH;
       redirectUrl.search = "";
       redirectUrl.searchParams.set("redirectTo", pathname);

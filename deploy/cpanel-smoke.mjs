@@ -11,6 +11,7 @@ assert.ok(appRoot, "Pass the staged application directory");
 const port = process.env.CPANEL_SMOKE_PORT || "3100";
 const base = `http://127.0.0.1:${port}`;
 const fixtureKey = "masom-cpanel-smoke-key";
+const publicOrigin = "https://masom.example";
 const message = "MASOM cPanel announcement fixture";
 const announcement = {
   id: "04cdb787-7bba-4b49-ae23-8a458168a82d",
@@ -50,6 +51,7 @@ const app = spawn(
       SUPABASE_URL: `http://127.0.0.1:${fixture.address().port}`,
       SUPABASE_ANON_KEY: fixtureKey,
       MASOM_READ_ONLY: "1",
+      MASOM_APP_ORIGIN: publicOrigin,
     },
   },
 );
@@ -105,6 +107,7 @@ try {
   const admin = await request("/admin");
   assert.equal(admin.status, 307, "Guest access to admin");
   const loginUrl = new URL(admin.headers.get("location"), base);
+  assert.equal(loginUrl.origin, publicOrigin, "Guest redirect uses the public hostname");
   assert.equal(loginUrl.pathname, "/admin/login");
   assert.equal(loginUrl.searchParams.get("redirectTo"), "/admin");
   const login = await request(loginUrl.pathname + loginUrl.search);

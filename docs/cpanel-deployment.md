@@ -45,7 +45,9 @@ memory limit.
 5. In **Application Manager**, register `masom-app` on the chosen domain with
    base URL `/` and environment `Production`. Set
    `NODE_OPTIONS=--disable-wasm-trap-handler`, `SUPABASE_URL`,
-   `SUPABASE_ANON_KEY` for the intended environment. On staging, set
+   `SUPABASE_ANON_KEY` for the intended environment. Set `MASOM_APP_ORIGIN` to
+   the public origin (for example `https://dev.masom.com`) for admin redirects.
+   On staging, set
    `MASOM_READ_ONLY=1` to block form submissions and set a noindex header on page
    responses. Configure the server-side `SUPABASE_SERVICE_ROLE_KEY` only for an
    environment that should accept writes. Copy the applicable YouTube, Resend and AI variables

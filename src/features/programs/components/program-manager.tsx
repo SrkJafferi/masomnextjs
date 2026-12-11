@@ -168,8 +168,7 @@ function ProgramForm({
     null,
   );
 
-  // Recurrence is create-only. It stays outside the base value echo so a
-  // validation error cannot reset the admin's repeat settings.
+  // Keep repeat settings across validation errors.
   const [repeatEnabled, setRepeatEnabled] = useState(false);
   const [recurrenceFrequency, setRecurrenceFrequency] = useState<"weekly" | "daily">(
     "weekly",
@@ -199,6 +198,7 @@ function ProgramForm({
     ],
   );
   const previewKey = recurrenceDates.join(",");
+  const editedProgramId = program?.id;
   const [preview, setPreview] = useState<{ dates: string; keys: string[] | null } | null>(
     null,
   );
@@ -206,7 +206,7 @@ function ProgramForm({
     if (!previewKey) return;
     let active = true;
     const timer = setTimeout(() => {
-      void getProgramOccurrencePreview(previewKey.split(","))
+      void getProgramOccurrencePreview(previewKey.split(","), editedProgramId)
         .then((keys) => {
           if (active) setPreview({ dates: previewKey, keys });
         })
@@ -218,24 +218,38 @@ function ProgramForm({
       active = false;
       clearTimeout(timer);
     };
-  }, [previewKey]);
+  }, [editedProgramId, previewKey]);
   const previewResult = preview?.dates === previewKey ? preview : null;
   const existingOccurrenceKeys = useMemo(
     () => new Set(previewResult?.keys ?? []),
     [previewResult],
   );
-  const recurrencePreview = useMemo(
-    () =>
-      recurrenceDates.map((date) => ({
-        date,
-        exists: existingOccurrenceKeys.has(
+  const editedDate = isEdit ? values.start_date : null;
+  const recurrencePreview = useMemo(() => {
+    if (recurrenceDates.length === 0) return [];
+    const dates = editedDate
+      ? [...new Set([...recurrenceDates, editedDate])].sort()
+      : recurrenceDates;
+    return dates.map((date) => ({
+      date,
+      isEdited: date === editedDate,
+      exists:
+        date !== editedDate &&
+        existingOccurrenceKeys.has(
           programOccurrenceKey(values.title, date, values.start_time || null),
         ),
-      })),
-    [existingOccurrenceKeys, recurrenceDates, values.start_time, values.title],
-  );
+    }));
+  }, [
+    editedDate,
+    existingOccurrenceKeys,
+    recurrenceDates,
+    values.start_time,
+    values.title,
+  ]);
   const skippedPreviewCount = recurrencePreview.filter((item) => item.exists).length;
-  const newPreviewCount = recurrencePreview.length - skippedPreviewCount;
+  const newPreviewCount = recurrencePreview.filter(
+    (item) => !item.isEdited && !item.exists,
+  ).length;
 
   return (
     <form action={formAction} className="space-y-4">
@@ -312,175 +326,172 @@ function ProgramForm({
         </div>
       </div>
 
-      {!isEdit ? (
-        <div className="space-y-3 rounded-xl border border-border/70 bg-muted/25 p-4">
-          <input
-            type="hidden"
-            name="repeat_enabled"
-            value={repeatEnabled ? "true" : "false"}
+      <div className="space-y-3 rounded-xl border border-border/70 bg-muted/25 p-4">
+        <input
+          type="hidden"
+          name="repeat_enabled"
+          value={repeatEnabled ? "true" : "false"}
+        />
+        <div className="flex items-center gap-3">
+          <Switch
+            id="repeat_enabled"
+            checked={repeatEnabled}
+            onCheckedChange={setRepeatEnabled}
           />
-          <div className="flex items-center gap-3">
-            <Switch
-              id="repeat_enabled"
-              checked={repeatEnabled}
-              onCheckedChange={setRepeatEnabled}
-            />
-            <div>
-              <Label htmlFor="repeat_enabled">Repeat this program</Label>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Create weekly or daily occurrences of the same program.
-              </p>
-            </div>
+          <div>
+            <Label htmlFor="repeat_enabled">Repeat this program</Label>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {isEdit
+                ? "Save this occurrence and add missing weekly or daily dates."
+                : "Create weekly or daily occurrences of the same program."}
+            </p>
           </div>
+        </div>
 
-          {repeatEnabled ? (
-            <div className="space-y-4 border-t border-border/70 pt-4">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor="recurrence_frequency"
-                    className="text-xs text-muted-foreground"
-                  >
-                    Repeat
-                  </Label>
-                  <select
-                    id="recurrence_frequency"
-                    name="recurrence_frequency"
-                    value={recurrenceFrequency}
-                    onChange={(event) =>
-                      setRecurrenceFrequency(
-                        event.target.value === "daily" ? "daily" : "weekly",
-                      )
-                    }
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    <option value="weekly">Weekly</option>
-                    <option value="daily">Daily</option>
-                  </select>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Repeats on</p>
-                  <p className="mt-1 text-sm font-semibold text-foreground">
-                    {recurrenceFrequency === "daily"
-                      ? "Every day"
-                      : (weekdayName(values.start_date) ?? "Select a start date")}
-                  </p>
-                </div>
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor={
-                      recurrenceFrequency === "daily"
-                        ? "recurrence_last_date"
-                        : "recurrence_month"
-                    }
-                    className="text-xs text-muted-foreground"
-                  >
-                    {recurrenceFrequency === "daily"
-                      ? "Last repeat date"
-                      : "Generate for"}
-                  </Label>
-                  {recurrenceFrequency === "daily" ? (
-                    <Input
-                      id="recurrence_last_date"
-                      name="recurrence_last_date"
-                      type="date"
-                      value={recurrenceLastDate}
-                      onChange={(event) => setRecurrenceLastDate(event.target.value)}
-                      min={values.start_date || undefined}
-                      max={
-                        addCalendarDays(values.start_date, MAX_DAILY_OCCURRENCES - 1) ??
-                        undefined
-                      }
-                      required
-                      className="h-9"
-                    />
-                  ) : (
-                    <Input
-                      id="recurrence_month"
-                      name="recurrence_month"
-                      type="month"
-                      value={recurrenceMonth}
-                      onChange={(event) => setRecurrenceMonth(event.target.value)}
-                      required={repeatEnabled}
-                      className="h-9"
-                    />
-                  )}
-                </div>
+        {repeatEnabled ? (
+          <div className="space-y-4 border-t border-border/70 pt-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="recurrence_frequency"
+                  className="text-xs text-muted-foreground"
+                >
+                  Repeat
+                </Label>
+                <select
+                  id="recurrence_frequency"
+                  name="recurrence_frequency"
+                  value={recurrenceFrequency}
+                  onChange={(event) =>
+                    setRecurrenceFrequency(
+                      event.target.value === "daily" ? "daily" : "weekly",
+                    )
+                  }
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <option value="weekly">Weekly</option>
+                  <option value="daily">Daily</option>
+                </select>
               </div>
-
-              {recurrenceFrequency === "daily" ? (
-                <p className="text-xs text-muted-foreground">
-                  Includes the start date and last repeat date, with the same time and
-                  poster each day. The occurrence end date above sets each program&apos;s
-                  duration. You can generate up to {MAX_DAILY_OCCURRENCES} dates.
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Repeats on</p>
+                <p className="mt-1 text-sm font-semibold text-foreground">
+                  {recurrenceFrequency === "daily"
+                    ? "Every day"
+                    : (weekdayName(values.start_date) ?? "Select a start date")}
                 </p>
-              ) : null}
-
-              <div className="rounded-lg border border-brand-500/20 bg-card p-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <CalendarDaysIcon
-                    className="size-4 text-brand-600"
-                    aria-hidden="true"
+              </div>
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor={
+                    recurrenceFrequency === "daily"
+                      ? "recurrence_last_date"
+                      : "recurrence_month"
+                  }
+                  className="text-xs text-muted-foreground"
+                >
+                  {recurrenceFrequency === "daily" ? "Last repeat date" : "Generate for"}
+                </Label>
+                {recurrenceFrequency === "daily" ? (
+                  <Input
+                    id="recurrence_last_date"
+                    name="recurrence_last_date"
+                    type="date"
+                    value={recurrenceLastDate}
+                    onChange={(event) => setRecurrenceLastDate(event.target.value)}
+                    min={values.start_date || undefined}
+                    max={
+                      addCalendarDays(values.start_date, MAX_DAILY_OCCURRENCES - 1) ??
+                      undefined
+                    }
+                    required
+                    className="h-9"
                   />
-                  Repeat preview
-                </div>
-                {recurrencePreview.length > 0 ? (
-                  <>
-                    <ul className="mt-3 space-y-2">
-                      {recurrencePreview.map((item) => (
-                        <li
-                          key={item.date}
-                          className="flex items-center justify-between gap-3 text-sm"
+                ) : (
+                  <Input
+                    id="recurrence_month"
+                    name="recurrence_month"
+                    type="month"
+                    value={recurrenceMonth}
+                    onChange={(event) => setRecurrenceMonth(event.target.value)}
+                    required={repeatEnabled}
+                    className="h-9"
+                  />
+                )}
+              </div>
+            </div>
+
+            {recurrenceFrequency === "daily" ? (
+              <p className="text-xs text-muted-foreground">
+                Includes the start date and last repeat date, with the same time and
+                poster each day. The occurrence end date above sets each program&apos;s
+                duration. You can generate up to {MAX_DAILY_OCCURRENCES} dates.
+              </p>
+            ) : null}
+
+            <div className="rounded-lg border border-brand-500/20 bg-card p-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <CalendarDaysIcon className="size-4 text-brand-600" aria-hidden="true" />
+                Repeat preview
+              </div>
+              {recurrencePreview.length > 0 ? (
+                <>
+                  <ul className="mt-3 space-y-2">
+                    {recurrencePreview.map((item) => (
+                      <li
+                        key={item.date}
+                        className="flex items-center justify-between gap-3 text-sm"
+                      >
+                        <span className="text-foreground">
+                          {formatRecurrenceDate(item.date)}
+                        </span>
+                        <span
+                          className={
+                            item.exists
+                              ? "shrink-0 text-xs font-medium text-sand-500"
+                              : "shrink-0 text-xs font-medium text-brand-700"
+                          }
                         >
-                          <span className="text-foreground">
-                            {formatRecurrenceDate(item.date)}
-                          </span>
-                          <span
-                            className={
-                              item.exists
-                                ? "shrink-0 text-xs font-medium text-sand-500"
-                                : "shrink-0 text-xs font-medium text-brand-700"
-                            }
-                          >
-                            {previewResult?.keys
+                          {item.isEdited
+                            ? "Will update"
+                            : previewResult?.keys
                               ? item.exists
                                 ? "Already exists — skip"
                                 : "Will create"
                               : "Scheduled date"}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-3 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-                      {previewResult?.keys ? (
-                        <p>
-                          {newPreviewCount} new{" "}
-                          {newPreviewCount === 1 ? "program" : "programs"} will be created
-                          {skippedPreviewCount > 0
-                            ? ` · ${skippedPreviewCount} existing ${skippedPreviewCount === 1 ? "occurrence" : "occurrences"} will be skipped`
-                            : ""}
-                        </p>
-                      ) : (
-                        <p>
-                          {previewResult
-                            ? "Preview unavailable. Duplicates will still be checked on save."
-                            : "Checking existing occurrences…"}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {recurrenceFrequency === "daily"
-                      ? `Choose a valid start and last repeat date (up to ${MAX_DAILY_OCCURRENCES} dates) to preview the exact dates.`
-                      : "Select a valid start date and month to preview the exact dates."}
-                  </p>
-                )}
-              </div>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                    {previewResult?.keys ? (
+                      <p>
+                        {newPreviewCount} new{" "}
+                        {newPreviewCount === 1 ? "program" : "programs"} will be created
+                        {skippedPreviewCount > 0
+                          ? ` · ${skippedPreviewCount} existing ${skippedPreviewCount === 1 ? "occurrence" : "occurrences"} will be skipped`
+                          : ""}
+                      </p>
+                    ) : (
+                      <p>
+                        {previewResult
+                          ? "Preview unavailable. Duplicates will still be checked on save."
+                          : "Checking existing occurrences…"}
+                      </p>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {recurrenceFrequency === "daily"
+                    ? `Choose a valid start and last repeat date (up to ${MAX_DAILY_OCCURRENCES} dates) to preview the exact dates.`
+                    : "Select a valid start date and month to preview the exact dates."}
+                </p>
+              )}
             </div>
-          ) : null}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
 
       <div className="space-y-2">
         <Label htmlFor="location">Location (optional)</Label>

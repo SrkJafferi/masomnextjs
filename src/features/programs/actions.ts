@@ -1,7 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath, revalidateTag } from "next/cache";
 
 import { logAdminActivity } from "@/lib/cms/activity";
@@ -20,13 +18,13 @@ import {
   generateDailyOccurrenceDates,
   generateWeeklyOccurrenceDates,
   MAX_DAILY_OCCURRENCES,
-  occurrenceEndDate,
   programOccurrenceKey,
 } from "./recurrence";
 import {
   programFormEchoFrom,
   programFormSchema,
   programRecurrenceSchema,
+  type ProgramFormValues,
 } from "./schema";
 import { getProgramById } from "./queries";
 
@@ -44,6 +42,7 @@ const GENERIC_FAILURE_MESSAGE = "We couldn't complete this action. Please try ag
 /** Advisory duplicate preview, scoped to the requested occurrence dates. */
 export async function getProgramOccurrencePreview(
   dates: unknown,
+  excludeProgramId?: string,
 ): Promise<string[] | null> {
   if (
     !Array.isArray(dates) ||
@@ -59,10 +58,12 @@ export async function getProgramOccurrencePreview(
     const keys = new Set<string>();
     const batchSize = 500;
     for (let offset = 0; ; offset += batchSize) {
-      const { data, error } = await supabase
+      let query = supabase
         .from("programs")
         .select("title,start_date,start_time")
-        .in("start_date", [...new Set<string>(dates)])
+        .in("start_date", [...new Set<string>(dates)]);
+      if (excludeProgramId) query = query.neq("id", excludeProgramId);
+      const { data, error } = await query
         .order("id")
         .range(offset, offset + batchSize - 1);
       if (error) throw error;
@@ -143,6 +144,65 @@ function parseProgramForm(formData: FormData) {
   });
 }
 
+function parseRepeatDates(formData: FormData, startDate: string) {
+  const recurrence = programRecurrenceSchema.safeParse({
+    enabled: formData.get("repeat_enabled"),
+    frequency: formData.get("recurrence_frequency") ?? "weekly",
+    month: formData.get("recurrence_month") ?? "",
+    start_date: startDate,
+    last_date: formData.get("recurrence_last_date") ?? "",
+  });
+  if (!recurrence.success) {
+    return { error: recurrence.error.issues[0]?.message ?? "Invalid recurrence." };
+  }
+  if (!recurrence.data.enabled) return { dates: null };
+
+  const daily = recurrence.data.frequency === "daily";
+  const dates = daily
+    ? generateDailyOccurrenceDates(startDate, recurrence.data.last_date)
+    : generateWeeklyOccurrenceDates(startDate, recurrence.data.month);
+  if (dates.length === 0) {
+    return {
+      error: daily
+        ? "Could not generate daily dates for the selected range."
+        : "Could not generate weekly dates for the selected month.",
+    };
+  }
+  return { dates };
+}
+
+type RecurringSaveResult = {
+  program_id: string | null;
+  created_count: number;
+  skipped_count: number;
+  previous_poster_path: string | null;
+};
+
+function saveRecurringProgram(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  values: ProgramFormValues & { poster_path?: string | null },
+  dates: string[],
+  id: string | null = null,
+) {
+  return supabase
+    .rpc("save_program_recurrence", {
+      p_program: values,
+      p_dates: dates,
+      p_id: id,
+    })
+    .single<RecurringSaveResult>();
+}
+
+function repeatSummary(created: number, skipped: number) {
+  const createdText =
+    created === 0
+      ? "No new programs were needed."
+      : `${created} recurring ${created === 1 ? "program" : "programs"} created.`;
+  return skipped > 0
+    ? `${createdText} ${skipped} existing ${skipped === 1 ? "occurrence was" : "occurrences were"} skipped.`
+    : createdText;
+}
+
 /** String entries of a FormData, for echoing submitted values back on error. */
 function stringEntries(formData: FormData): Record<string, unknown> {
   return Object.fromEntries(
@@ -203,6 +263,15 @@ async function deletePosterIfUnused(
   if (!path) return;
   const references = await countOtherPosterReferences(path, excludeProgramId);
   if (references === 0) await deleteImage(BUCKET, path);
+}
+
+async function cleanupUnusedUpload(uploadedPath: string | null) {
+  try {
+    // A transport error can arrive after the database committed the save.
+    await deletePosterIfUnused(uploadedPath);
+  } catch (error) {
+    logCmsError("programs:uploadCleanup", error);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -285,96 +354,17 @@ export async function createProgram(
       });
     }
 
-    const recurrence = programRecurrenceSchema.safeParse({
-      enabled: formData.get("repeat_enabled"),
-      frequency: formData.get("recurrence_frequency") ?? "weekly",
-      month: formData.get("recurrence_month") ?? "",
-      start_date: parsed.data.start_date,
-      last_date: formData.get("recurrence_last_date") ?? "",
-    });
-    if (!recurrence.success) {
-      const first = recurrence.error.issues[0]?.message ?? "Invalid recurrence.";
+    const repeat = parseRepeatDates(formData, parsed.data.start_date);
+    if (repeat.error) {
       return fail({
         correlationId,
         operation,
         stage: "validation",
         errorCode: "RECURRENCE_INVALID",
-        detail: first,
-        userMessage: first,
+        detail: repeat.error,
+        userMessage: repeat.error,
         values: stringEntries(formData),
       });
-    }
-
-    let occurrenceDates = [parsed.data.start_date];
-    let skippedCount = 0;
-
-    if (recurrence.data.enabled) {
-      const daily = recurrence.data.frequency === "daily";
-      occurrenceDates = daily
-        ? generateDailyOccurrenceDates(parsed.data.start_date, recurrence.data.last_date)
-        : generateWeeklyOccurrenceDates(parsed.data.start_date, recurrence.data.month);
-      const minOccurrences = daily ? 1 : 4;
-      const maxOccurrences = daily ? MAX_DAILY_OCCURRENCES : 5;
-      if (
-        occurrenceDates.length < minOccurrences ||
-        occurrenceDates.length > maxOccurrences
-      ) {
-        return fail({
-          correlationId,
-          operation,
-          stage: "validation",
-          errorCode: "RECURRENCE_INVALID",
-          detail: `generated ${occurrenceDates.length} dates`,
-          userMessage: daily
-            ? "Could not generate daily dates for the selected range."
-            : "Could not generate weekly dates for the selected month.",
-          values: stringEntries(formData),
-        });
-      }
-
-      // Client preview is advisory. The authoritative conflict check happens
-      // immediately before upload/insert using current database rows.
-      const supabase = await createSupabaseServerClient();
-      const { data: existing, error: duplicateError } = await supabase
-        .from("programs")
-        .select("title, start_date, start_time")
-        .in("start_date", occurrenceDates);
-
-      if (duplicateError) {
-        return fail({
-          correlationId,
-          operation,
-          stage: "database",
-          errorCode: "RECURRENCE_GENERATION_FAILED",
-          detail: duplicateError,
-          userMessage: "Could not check existing program dates. Please try again.",
-        });
-      }
-
-      const existingKeys = new Set(
-        (existing ?? []).map((row) =>
-          programOccurrenceKey(
-            (row as { title: string }).title,
-            (row as { start_date: string }).start_date,
-            (row as { start_time: string | null }).start_time,
-          ),
-        ),
-      );
-      const beforeFilter = occurrenceDates.length;
-      occurrenceDates = occurrenceDates.filter(
-        (date) =>
-          !existingKeys.has(
-            programOccurrenceKey(parsed.data.title, date, parsed.data.start_time),
-          ),
-      );
-      skippedCount = beforeFilter - occurrenceDates.length;
-
-      if (occurrenceDates.length === 0) {
-        return {
-          status: "success",
-          message: `No new programs were needed. ${skippedCount} existing ${skippedCount === 1 ? "occurrence was" : "occurrences were"} skipped.`,
-        };
-      }
     }
 
     // Poster: either a brand-new upload or a reference to an existing file.
@@ -417,54 +407,36 @@ export async function createProgram(
     }
 
     const supabase = await createSupabaseServerClient();
-    const recurrenceGroupId = recurrence.data.enabled ? randomUUID() : null;
-    const rows = occurrenceDates.map((startDate) => ({
-      title: parsed.data.title,
-      description: parsed.data.description,
-      poster_path: posterPath,
-      start_date: startDate,
-      end_date: recurrence.data.enabled
-        ? occurrenceEndDate(parsed.data.start_date, parsed.data.end_date, startDate)
-        : parsed.data.end_date,
-      start_time: parsed.data.start_time,
-      end_time: parsed.data.end_time,
-      location: parsed.data.location,
-      link_url: parsed.data.link_url,
-      is_published: parsed.data.is_published,
-      sort_order: parsed.data.sort_order,
-      ...(recurrenceGroupId ? { recurrence_group_id: recurrenceGroupId } : {}),
-    }));
-
-    // One insert statement keeps the occurrence batch atomic under Postgres:
-    // either every remaining row is stored or none is.
-    const { data: inserted, error } = await supabase
-      .from("programs")
-      .insert(rows)
-      .select("id");
+    const values = { ...parsed.data, poster_path: posterPath };
+    const { data, error } = repeat.dates
+      ? await saveRecurringProgram(supabase, values, repeat.dates)
+      : await supabase.from("programs").insert(values).select("id").single();
 
     if (error) {
-      if (uploadedPath) await deleteImage(BUCKET, uploadedPath);
+      await cleanupUnusedUpload(uploadedPath);
       return fail({
         correlationId,
         operation,
         stage: "database",
-        errorCode: recurrence.data.enabled
-          ? "RECURRENCE_GENERATION_FAILED"
-          : "SAVE_FAILED",
+        errorCode: repeat.dates ? "RECURRENCE_GENERATION_FAILED" : "SAVE_FAILED",
         detail: error,
-        userMessage: recurrence.data.enabled
+        userMessage: repeat.dates
           ? "Could not create the recurring programs. Please try again."
           : "Could not save the program. Please try again.",
       });
     }
 
-    const createdCount = rows.length;
+    const recurring = data && "created_count" in data ? data : null;
+    if (recurring?.created_count === 0) {
+      await cleanupUnusedUpload(uploadedPath);
+      return { status: "success", message: repeatSummary(0, recurring.skipped_count) };
+    }
     await logAdminActivity(
       "program",
-      recurrence.data.enabled ? "created recurring batch" : "created",
-      inserted?.[0]?.id ?? null,
-      recurrence.data.enabled
-        ? `${parsed.data.title} (${createdCount} occurrences)`
+      recurring ? "created recurring batch" : "created",
+      data && ("program_id" in data ? data.program_id : data.id),
+      recurring
+        ? `${parsed.data.title} (${recurring.created_count} occurrences)`
         : parsed.data.title,
     );
 
@@ -483,15 +455,11 @@ export async function createProgram(
       });
     }
 
-    if (!recurrence.data.enabled) {
-      return { status: "success", message: "Program added." };
-    }
     return {
       status: "success",
-      message:
-        skippedCount > 0
-          ? `${createdCount} ${createdCount === 1 ? "program" : "programs"} created. ${skippedCount} existing ${skippedCount === 1 ? "occurrence was" : "occurrences were"} skipped.`
-          : `${createdCount} recurring ${createdCount === 1 ? "program" : "programs"} created.`,
+      message: recurring
+        ? repeatSummary(recurring.created_count, recurring.skipped_count)
+        : "Program added.",
     };
   } catch (error) {
     // A redirect()/notFound() is control flow, not a bug — let Next handle it.
@@ -567,10 +535,22 @@ export async function updateProgram(
       });
     }
 
-    // Poster decision. Default: keep whatever the program already references.
-    let posterPath = existing.poster_path;
+    const repeat = parseRepeatDates(formData, parsed.data.start_date);
+    if (repeat.error) {
+      return fail({
+        correlationId,
+        operation,
+        stage: "validation",
+        errorCode: "RECURRENCE_INVALID",
+        detail: repeat.error,
+        userMessage: repeat.error,
+        values: stringEntries(formData),
+      });
+    }
+
+    // Omit poster_path unless the editor selected a replacement.
+    let replacementPosterPath: string | null = null;
     let uploadedPath: string | null = null;
-    let previousPath: string | null = null;
 
     const file = formData.get("poster");
     if (file instanceof File && file.size > 0) {
@@ -586,61 +566,63 @@ export async function updateProgram(
         });
       }
       uploadedPath = upload.path;
-      posterPath = upload.path;
-      previousPath = existing.poster_path;
+      replacementPosterPath = upload.path;
     } else {
       const reuseName = readPosterRef(formData);
-      if (reuseName) {
-        if (reuseName === existing.poster_path) {
-          // Re-selected the current image — treat as "keep current".
-          posterPath = existing.poster_path;
-        } else {
-          if (!SAFE_POSTER_NAME_RE.test(reuseName) || !(await posterExists(reuseName))) {
-            return fail({
-              correlationId,
-              operation,
-              stage: "upload",
-              errorCode: "POSTER_REF_INVALID",
-              detail: `poster_ref rejected (${reuseName.length} chars)`,
-              userMessage:
-                "The selected image is no longer available. Please pick another.",
-            });
-          }
-          posterPath = reuseName;
-          previousPath = existing.poster_path;
+      if (reuseName && reuseName !== existing.poster_path) {
+        if (!SAFE_POSTER_NAME_RE.test(reuseName) || !(await posterExists(reuseName))) {
+          return fail({
+            correlationId,
+            operation,
+            stage: "upload",
+            errorCode: "POSTER_REF_INVALID",
+            detail: `poster_ref rejected (${reuseName.length} chars)`,
+            userMessage:
+              "The selected image is no longer available. Please pick another.",
+          });
         }
+        replacementPosterPath = reuseName;
       }
     }
 
     const supabase = await createSupabaseServerClient();
-    const { error } = await supabase
-      .from("programs")
-      .update({
-        title: parsed.data.title,
-        description: parsed.data.description,
-        poster_path: posterPath,
-        start_date: parsed.data.start_date,
-        end_date: parsed.data.end_date,
-        start_time: parsed.data.start_time,
-        end_time: parsed.data.end_time,
-        location: parsed.data.location,
-        link_url: parsed.data.link_url,
-        is_published: parsed.data.is_published,
-        sort_order: parsed.data.sort_order,
-      })
-      .eq("id", id);
+    const values = {
+      ...parsed.data,
+      ...(replacementPosterPath ? { poster_path: replacementPosterPath } : {}),
+    };
+    const { data: saved, error } = repeat.dates
+      ? await saveRecurringProgram(supabase, values, repeat.dates, id)
+      : await supabase
+          .from("programs")
+          .update(values)
+          .eq("id", id)
+          .select("id")
+          .maybeSingle();
+
+    if (error?.code === "P0002" || (!error && !saved)) {
+      await cleanupUnusedUpload(uploadedPath);
+      return fail({
+        correlationId,
+        operation,
+        stage: "stale",
+        errorCode: "NOT_FOUND",
+        detail: `program ${id} not found on save`,
+        userMessage:
+          "This program no longer exists. It may have been deleted in another tab.",
+      });
+    }
 
     if (error) {
-      // Only clean up the file this request uploaded; the previous poster is
-      // still referenced by this program (the update failed).
-      if (uploadedPath) await deleteImage(BUCKET, uploadedPath);
+      await cleanupUnusedUpload(uploadedPath);
       return fail({
         correlationId,
         operation,
         stage: "database",
-        errorCode: "SAVE_FAILED",
+        errorCode: repeat.dates ? "RECURRENCE_GENERATION_FAILED" : "SAVE_FAILED",
         detail: error,
-        userMessage: "Could not update the program. Please try again.",
+        userMessage: repeat.dates
+          ? "Could not save the program and its repeat dates. Please try again."
+          : "Could not update the program. Please try again.",
       });
     }
 
@@ -648,7 +630,11 @@ export async function updateProgram(
     // Cleanup/revalidation failures are logged (with the same correlation id)
     // but NEVER reported as a save failure, and the mutation is never re-run
     // automatically — a false "save failed" here is what creates duplicates.
-    if (previousPath && previousPath !== posterPath) {
+    const recurring = saved && "created_count" in saved ? saved : null;
+    const previousPath = recurring
+      ? recurring.previous_poster_path
+      : existing.poster_path;
+    if (replacementPosterPath && previousPath && previousPath !== replacementPosterPath) {
       try {
         await deletePosterIfUnused(previousPath, id);
       } catch (cleanupError) {
@@ -685,7 +671,12 @@ export async function updateProgram(
         safeMessage: safeDiagnosticMessage(revalidateError),
       });
     }
-    return { status: "success", message: "Program updated." };
+    return {
+      status: "success",
+      message: recurring
+        ? `Program updated. ${repeatSummary(recurring.created_count, recurring.skipped_count)}`
+        : "Program updated.",
+    };
   } catch (error) {
     if (isControlFlowError(error)) throw error;
     return fail({

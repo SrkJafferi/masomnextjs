@@ -47,10 +47,11 @@ memory limit.
    `NODE_OPTIONS=--disable-wasm-trap-handler`, `SUPABASE_URL`,
    `SUPABASE_ANON_KEY` for the intended environment. Set `MASOM_APP_ORIGIN` to
    the public origin (for example `https://dev.masom.com`) for admin redirects.
-   On staging, set `MASOM_READ_ONLY=1` for admin sign-in and sign-out with
-   read-only CMS access and a noindex header on page responses. Configure the
-   server-side `SUPABASE_SERVICE_ROLE_KEY` only for an
-   environment that should accept writes. Copy the applicable YouTube, Resend and AI variables
+   Set `MASOM_STAGING=1` for HTTPS redirects, a noindex header and sign-out
+   scoped to that browser's staging session. Set `MASOM_READ_ONLY=1` to block
+   CMS and public form writes, or set it to `0` for an authorized writable
+   staging site. Configure `SUPABASE_SERVICE_ROLE_KEY` for public forms that
+   need it. Copy the applicable YouTube, Resend and AI variables
    from `.env.example` into Application Manager. The application root and Git
    checkout belong outside the public document root.
 6. On staging, verify HTTPS, the homepage, events, CSS and images, then verify

@@ -1,13 +1,12 @@
 import { getAuthContext } from "@/features/auth/session";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { logCmsError } from "@/lib/cms/logging";
 
 /**
  * Admin-only CSV export of newsletter subscribers. Reuses getAuthContext() (the
  * same check the admin layout applies) instead of requireAdmin(), because
  * requireAdmin() redirects — wrong semantics for an API route; here we return
- * 401/403 responses. Reads run through the service-role client, so RLS is not
- * the gate — the explicit admin check above is.
+ * 401/403 responses. The query uses the caller's session and the admin RLS policy.
  */
 export async function GET() {
   const { user, isAdmin } = await getAuthContext();
@@ -15,7 +14,7 @@ export async function GET() {
     return new Response("Unauthorized", { status: user ? 403 : 401 });
   }
 
-  const supabase = createSupabaseAdminClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase
     .from("newsletter_subscribers")

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { isStagingDeployment } from "@/config/env";
 import { ADMIN_LOGIN_PATH, getAdminDestination } from "@/features/auth/paths";
 import { loginSchema, type LoginError } from "@/features/auth/schema";
 import { recordAdminLogin } from "@/lib/auth/login-audit";
@@ -24,12 +25,12 @@ export async function POST(request: Request) {
 
   const form = await request.formData().catch(() => null);
   if (!form) return new Response("Invalid form data.", { status: 400 });
-  const readOnly = process.env.MASOM_READ_ONLY === "1";
+  const staging = isStagingDeployment();
   const loginPage = new URL(ADMIN_LOGIN_PATH, origin);
 
   if (form.get("intent") === "sign-out") {
     const supabase = await createSupabaseServerClient();
-    await supabase.auth.signOut({ scope: readOnly ? "local" : "global" });
+    await supabase.auth.signOut({ scope: staging ? "local" : "global" });
     return redirectTo(loginPage);
   }
 
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.signInWithPassword(parsed.data);
     if (!error) {
-      if (!readOnly) await recordAdminLogin();
+      if (!staging) await recordAdminLogin();
       return redirectTo(new URL(destination, origin));
     }
     loginError = "credentials";

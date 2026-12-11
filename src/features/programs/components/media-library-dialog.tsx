@@ -23,10 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  deleteProgramPosterAction,
-  getProgramPosterMediaAction,
-} from "@/features/programs/actions";
+import { deleteProgramPosterAction } from "@/features/programs/actions";
 import type { ProgramPosterMedia } from "@/features/programs/types";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +78,7 @@ type MediaLibraryDialogProps = {
 /**
  * Admin media library picker. Lists existing program posters from the
  * `programs` storage bucket. The listing is deliberately LAZY: it is fetched
- * through a server action only when the dialog opens, so /admin/programs never
+ * through an authenticated endpoint only when the dialog opens, so /admin/programs never
  * pays the Storage listing cost during a plain page load. Thumbnails render
  * only inside this open dialog (lazy + paged), never on the manager page.
  */
@@ -112,7 +109,10 @@ export function MediaLibraryDialog({
     setLoading(true);
     setLoadError(false);
     try {
-      const media = await getProgramPosterMediaAction();
+      const response = await fetch("/api/admin/programs/posters");
+      if (!response.ok) throw new Error("Could not load the media library.");
+      const media: ProgramPosterMedia[] = await response.json();
+      if (!Array.isArray(media)) throw new Error("Invalid media library response.");
       setItems(media);
       setLoadedOnce(true);
     } catch {

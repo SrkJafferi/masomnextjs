@@ -66,6 +66,7 @@ jobs:
               ulimit -v 8388608
               printf "%s / %s / virtual memory limit %s KiB\n" "$(getconf GNU_LIBC_VERSION)" "$(node --version)" "$(ulimit -v)"
               node --disable-wasm-trap-handler /cpanel-smoke.mjs /app
+              CPANEL_SMOKE_WRITABLE=1 node --disable-wasm-trap-handler /cpanel-smoke.mjs /app
             '
 
       - name: Upload the verified archive

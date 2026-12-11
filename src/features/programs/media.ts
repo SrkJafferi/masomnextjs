@@ -9,7 +9,7 @@ import type { ProgramPosterFile, ProgramPosterMedia } from "./types";
 const BUCKET = CMS_BUCKETS.programs;
 
 const PAGE_SIZE = 100;
-const IMAGE_EXTENSION_RE = /\\.(webp|jpe?g|png)$/i;
+const IMAGE_EXTENSION_RE = /\.(webp|jpe?g|png)$/i;
 
 type PosterObject = {
   name: string;
@@ -34,43 +34,35 @@ function isImageObject(object: {
  * used by Program poster uploads). Storage list results are capped server-side,
  * so pages are walked with an offset. Returns newest-uploaded first.
  *
- * Callers must already be behind the admin guard; this module only exposes
- * storage metadata + public URLs (never service-role credentials). Query
- * failures return an empty list; session/dynamic-render errors propagate (the
- * admin page is dynamic via its auth layout, matching the other admin queries).
+ * The caller checks the admin session before requesting this storage metadata.
  */
-export async function listProgramPosterFiles(): Promise<ProgramPosterFile[]> {
+async function listProgramPosterFiles(): Promise<ProgramPosterFile[]> {
   const supabase = await createSupabaseServerClient();
   const objects: PosterObject[] = [];
   let offset = 0;
 
-  try {
-    for (;;) {
-      const { data, error } = await supabase.storage.from(BUCKET).list("", {
-        limit: PAGE_SIZE,
-        offset,
-        sortBy: { column: "created_at", order: "desc" },
-      });
+  for (;;) {
+    const { data, error } = await supabase.storage.from(BUCKET).list("", {
+      limit: PAGE_SIZE,
+      offset,
+      sortBy: { column: "created_at", order: "desc" },
+    });
 
-      if (error) throw error;
-      const page = data ?? [];
-      for (const object of page) {
-        if (isImageObject(object)) {
-          objects.push({
-            name: object.name,
-            createdAt: object.created_at,
-            // `metadata.size` is returned by the same list call — no extra
-            // per-image requests needed for the card's file-size line.
-            sizeBytes: object.metadata?.size ?? null,
-          });
-        }
+    if (error) throw error;
+    const page = data ?? [];
+    for (const object of page) {
+      if (isImageObject(object)) {
+        objects.push({
+          name: object.name,
+          createdAt: object.created_at,
+          // `metadata.size` is returned by the same list call — no extra
+          // per-image requests needed for the card's file-size line.
+          sizeBytes: object.metadata?.size ?? null,
+        });
       }
-      if (page.length < PAGE_SIZE) break;
-      offset += PAGE_SIZE;
     }
-  } catch (error) {
-    logCmsError("programs:listMedia", error);
-    return [];
+    if (page.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
   }
 
   objects.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));

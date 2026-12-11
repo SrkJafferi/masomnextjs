@@ -31,6 +31,10 @@ export function getSiteUrl(): string {
   return (parsed.success ? parsed.data : DEFAULT_SITE_URL).replace(/\/+$/, "");
 }
 
+export function isStagingDeployment(): boolean {
+  return process.env.MASOM_STAGING === "1" || process.env.MASOM_READ_ONLY === "1";
+}
+
 export function getSupabasePublicEnv(): SupabasePublicEnv {
   const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

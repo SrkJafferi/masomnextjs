@@ -1,36 +1,42 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { ADMIN_LOGIN_PATH, ADMIN_SESSION_PATH } from "@/features/auth/paths";
+import { isStagingDeployment } from "@/config/env";
+import { ADMIN_SESSION_PATH } from "@/features/auth/paths";
 import { updateSession } from "@/lib/supabase/middleware";
 
+const stagingHeaders = { "X-Robots-Tag": "noindex, nofollow" };
+
 export async function middleware(request: NextRequest) {
-  if (process.env.MASOM_READ_ONLY !== "1") return updateSession(request);
+  if (!isStagingDeployment()) return updateSession(request);
 
   const { pathname, protocol, search } = request.nextUrl;
   const isRead = request.method === "GET" || request.method === "HEAD";
-  const isSessionPost = request.method === "POST" && pathname === ADMIN_SESSION_PATH;
   const publicOrigin = process.env.MASOM_APP_ORIGIN;
-  if (
-    isRead &&
-    pathname === ADMIN_LOGIN_PATH &&
-    protocol !== "https:" &&
-    publicOrigin?.startsWith("https://")
-  ) {
-    return NextResponse.redirect(new URL(pathname + search, publicOrigin), {
-      headers: { "X-Robots-Tag": "noindex, nofollow" },
-    });
+  if (protocol !== "https:" && publicOrigin?.startsWith("https://")) {
+    if (!isRead) {
+      return new NextResponse("HTTPS is required.", {
+        status: 400,
+        headers: stagingHeaders,
+      });
+    }
+    const secureUrl = new URL(publicOrigin);
+    secureUrl.pathname = pathname;
+    secureUrl.search = search;
+    return NextResponse.redirect(secureUrl, { headers: stagingHeaders });
   }
 
+  const readOnly = process.env.MASOM_READ_ONLY === "1";
+  const isSessionPost = request.method === "POST" && pathname === ADMIN_SESSION_PATH;
   const response =
-    isRead || isSessionPost
+    !readOnly || isRead || isSessionPost
       ? await updateSession(request)
       : new NextResponse("This deployment is read-only.", {
           status: 405,
           headers: { Allow: "GET, HEAD" },
         });
 
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("X-Robots-Tag", stagingHeaders["X-Robots-Tag"]);
   return response;
 }
 

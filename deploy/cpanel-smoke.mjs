@@ -10,7 +10,11 @@ assert.ok(appRoot, "Pass the staged application directory");
 
 const port = process.env.CPANEL_SMOKE_PORT || "3100";
 const base = `http://127.0.0.1:${port}`;
+const writable = process.env.CPANEL_SMOKE_WRITABLE === "1";
 const fixtureKey = "masom-cpanel-smoke-key";
+const posterName = "fixture-poster.webp";
+const programTitle = "Poster fixture program";
+const httpsHeaders = { "X-Forwarded-Proto": "https" };
 const publicOrigin = "https://masom.example";
 const message = "MASOM cPanel announcement fixture";
 const announcement = {
@@ -85,6 +89,24 @@ const fixture = createServer(async (request, response) => {
     response.writeHead(signedOut ? 204 : 403).end();
     return;
   }
+  if (pathname === "/storage/v1/object/list/programs" && request.method === "POST") {
+    request.resume();
+    json(
+      response,
+      authenticated ? 200 : 401,
+      authenticated
+        ? [
+            {
+              id: "fixture-poster-id",
+              name: posterName,
+              created_at: "2025-01-01T00:00:00Z",
+              metadata: { size: 12000 },
+            },
+          ]
+        : {},
+    );
+    return;
+  }
   if (request.method !== "GET") {
     unexpectedWrites++;
     response.writeHead(403).end();
@@ -101,6 +123,9 @@ const fixture = createServer(async (request, response) => {
   let rows = [];
   if (pathname === "/rest/v1/announcements") rows = [announcement];
   if (pathname === "/rest/v1/profiles" && authenticated) rows = [{ role: "admin" }];
+  if (pathname === "/rest/v1/programs" && authenticated) {
+    rows = [{ title: programTitle, poster_path: posterName }];
+  }
   json(response, 200, rows);
 });
 fixture.listen(0, "127.0.0.1");
@@ -116,7 +141,8 @@ const app = spawn(
       PORT: port,
       SUPABASE_URL: `http://127.0.0.1:${fixture.address().port}`,
       SUPABASE_ANON_KEY: fixtureKey,
-      MASOM_READ_ONLY: "1",
+      MASOM_STAGING: "1",
+      MASOM_READ_ONLY: writable ? "0" : "1",
       MASOM_APP_ORIGIN: publicOrigin,
     },
   },
@@ -125,7 +151,7 @@ const closed = once(app, "close");
 
 function request(route, headers) {
   return fetch(`${base}${route}`, {
-    headers,
+    headers: { ...httpsHeaders, ...headers },
     redirect: "manual",
     signal: AbortSignal.timeout(10_000),
   });
@@ -146,13 +172,17 @@ try {
   assert.ok(home, "The standalone server did not start");
   assert.equal(home.status, 200, "Homepage");
   assert.equal(home.headers.get("x-robots-tag"), "noindex, nofollow");
-  const blockedWrite = await fetch(`${base}/contacts`, {
+  const writeProbe = await fetch(`${base}/api/admin/programs/posters`, {
     method: "POST",
+    headers: httpsHeaders,
     signal: AbortSignal.timeout(10_000),
   });
-  assert.equal(blockedWrite.status, 405, "Staging blocks form writes");
-  assert.equal(blockedWrite.headers.get("allow"), "GET, HEAD");
-  await blockedWrite.text();
+  assert.equal(writeProbe.status, 405, "The poster API supports GET only");
+  assert.equal(await writeProbe.text(), writable ? "" : "This deployment is read-only.");
+
+  const guestPosters = await request("/api/admin/programs/posters");
+  assert.equal(guestPosters.status, 401, "The poster list requires an admin session");
+  await guestPosters.text();
 
   const html = await home.text();
   assert.ok(html.includes(message), "Homepage should render the Supabase fixture");
@@ -176,13 +206,15 @@ try {
   assert.equal(loginUrl.origin, publicOrigin, "Guest redirect uses the public hostname");
   assert.equal(loginUrl.pathname, "/admin/login");
   assert.equal(loginUrl.searchParams.get("redirectTo"), "/admin");
-  const insecureLogin = await request(loginUrl.pathname + loginUrl.search);
+  const insecureLogin = await fetch(`${base}${loginUrl.pathname}${loginUrl.search}`, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(10_000),
+  });
   assert.equal(insecureLogin.status, 307, "HTTP login upgrades to HTTPS");
   assert.equal(insecureLogin.headers.get("location"), loginUrl.href);
   await insecureLogin.text();
 
-  const httpsHeaders = { "X-Forwarded-Proto": "https" };
-  const login = await request(loginUrl.pathname + loginUrl.search, httpsHeaders);
+  const login = await request(loginUrl.pathname + loginUrl.search);
   assert.equal(login.status, 200, "Admin login");
   assert.ok((await login.text()).includes('action="/api/admin/session"'), "Login form");
 
@@ -225,7 +257,20 @@ try {
   assert.ok(cookie, "Supabase session cookie");
   await successful.text();
 
-  const knownAdmin = await request("/admin/login", { ...httpsHeaders, Cookie: cookie });
+  const posters = await request("/api/admin/programs/posters", { Cookie: cookie });
+  assert.equal(posters.status, 200, "An admin can read the poster library");
+  assert.equal(posters.headers.get("cache-control"), "private, no-store");
+  assert.deepEqual(await posters.json(), [
+    {
+      name: posterName,
+      url: `http://127.0.0.1:${fixture.address().port}/storage/v1/object/public/programs/${posterName}`,
+      createdAt: "2025-01-01T00:00:00Z",
+      sizeBytes: 12000,
+      usedBy: [programTitle],
+    },
+  ]);
+
+  const knownAdmin = await request("/admin/login", { Cookie: cookie });
   assert.equal(knownAdmin.status, 307, "The login page recognizes the signed-in admin");
   assert.equal(new URL(knownAdmin.headers.get("location"), base).pathname, "/admin");
   await knownAdmin.text();

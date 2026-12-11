@@ -49,6 +49,7 @@ const app = spawn(
       PORT: port,
       SUPABASE_URL: `http://127.0.0.1:${fixture.address().port}`,
       SUPABASE_ANON_KEY: fixtureKey,
+      MASOM_READ_ONLY: "1",
     },
   },
 );
@@ -76,6 +77,14 @@ try {
   }
   assert.ok(home, "The standalone server did not start");
   assert.equal(home.status, 200, "Homepage");
+  assert.equal(home.headers.get("x-robots-tag"), "noindex, nofollow");
+  const blockedWrite = await fetch(`${base}/contacts`, {
+    method: "POST",
+    signal: AbortSignal.timeout(10_000),
+  });
+  assert.equal(blockedWrite.status, 405, "Staging blocks form writes");
+  assert.equal(blockedWrite.headers.get("allow"), "GET, HEAD");
+  await blockedWrite.text();
 
   const html = await home.text();
   assert.ok(html.includes(message), "Homepage should render the Supabase fixture");

@@ -21,6 +21,8 @@ import type {
   PopupFrequency,
   SiteSettingsFormValues,
 } from "@/features/site-settings/types";
+import { uploadCmsImageDirect } from "@/lib/media/client-upload";
+import { CMS_BUCKETS } from "@/lib/media/image-validation";
 import { cn } from "@/lib/utils";
 import { Loader2Icon } from "lucide-react";
 
@@ -111,25 +113,33 @@ function PopupSection({
   const handleUpload = useCallback(
     (file: File) => {
       setImageState(IDLE_SAVE_STATE);
-      const formData = new FormData();
-      formData.append("image", file);
       startUploadTransition(async () => {
-        const result = await uploadPopupImage(formData);
-        if (result.status === "success") {
-          // Adopt the DB-confirmed state into the form so a subsequent Save
-          // Settings persists the same image (never an older local value).
-          onSyncFromServer({
-            ...values,
-            popup_image_url: result.path,
-            popup_image_preview: result.previewUrl,
-          });
-          setImageState({ status: "success", message: result.message });
-          router.refresh();
-        } else {
-          setImageState({ status: "error", message: result.message });
+        try {
+          const direct = await uploadCmsImageDirect(CMS_BUCKETS.popup, file);
+          if (!direct.ok) {
+            setImageState({ status: "error", message: direct.error });
+            return;
+          }
+          const formData = new FormData();
+          formData.append("uploaded_image_path", direct.path);
+          const result = await uploadPopupImage(formData);
+          if (result.status === "success") {
+            // Adopt the DB-confirmed state into the form so a subsequent Save
+            // Settings persists the same image (never an older local value).
+            onSyncFromServer({
+              ...values,
+              popup_image_url: result.path,
+              popup_image_preview: result.previewUrl,
+            });
+            setImageState({ status: "success", message: result.message });
+            router.refresh();
+          } else {
+            setImageState({ status: "error", message: result.message });
+          }
+        } finally {
+          // Allow selecting the same file again after a reset.
+          if (fileInputRef.current) fileInputRef.current.value = "";
         }
-        // Allow selecting the same file again after a reset.
-        if (fileInputRef.current) fileInputRef.current.value = "";
       });
     },
     [values, onSyncFromServer, router],

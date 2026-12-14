@@ -2,7 +2,7 @@
 
 import { CalendarDaysIcon, CheckCircle2Icon, PencilIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminThumb } from "@/components/admin/admin-thumb";
@@ -45,6 +45,9 @@ import {
   type ActionResult,
 } from "@/lib/cms/validation";
 
+import { withDirectImageUpload } from "@/lib/media/client-upload";
+import { CMS_BUCKETS } from "@/lib/media/image-validation";
+
 import { ProgramPosterField } from "./program-poster-field";
 import { ProgramListControls } from "./program-list-controls";
 import { adminProgramsUrl } from "../admin-list";
@@ -58,6 +61,7 @@ import {
   programOccurrenceKey,
   weekdayName,
 } from "../recurrence";
+import { programFormEchoFrom } from "../schema";
 
 type DialogState =
   { mode: "create" } | { mode: "edit"; program: ProgramAdminItem } | null;
@@ -125,7 +129,34 @@ function ProgramForm({
   onClose: () => void;
   onSuccess: (message: string) => void;
 }) {
-  const [result, formAction] = useActionState(action, idleResult);
+  // Poster selection — lifted so a failed submission keeps the pick + preview.
+  const [posterFile, setPosterFile] = useState<File | null>(null);
+  const posterFileRef = useRef<File | null>(null);
+  posterFileRef.current = posterFile;
+  const [posterLibraryItem, setPosterLibraryItem] = useState<ProgramPosterMedia | null>(
+    null,
+  );
+
+  const submitProgram = useMemo(
+    () =>
+      withDirectImageUpload(
+        {
+          bucket: CMS_BUCKETS.programs,
+          fileField: "poster",
+          pathField: "uploaded_poster_path",
+          getFallbackFile: () => posterFileRef.current,
+          echoValues: (formData) =>
+            programFormEchoFrom(
+              Object.fromEntries(
+                [...formData.entries()].filter(([, value]) => typeof value === "string"),
+              ),
+            ),
+        },
+        action,
+      ),
+    [action],
+  );
+  const [result, formAction] = useActionState(submitProgram, idleResult);
 
   useEffect(() => {
     if (result.status === "success") {
@@ -161,12 +192,6 @@ function ProgramForm({
 
   const set = (key: keyof typeof values) => (value: string | boolean) =>
     setValues((current) => ({ ...current, [key]: value }));
-
-  // Poster selection — lifted so a failed submission keeps the pick + preview.
-  const [posterFile, setPosterFile] = useState<File | null>(null);
-  const [posterLibraryItem, setPosterLibraryItem] = useState<ProgramPosterMedia | null>(
-    null,
-  );
 
   // Keep repeat settings across validation errors.
   const [repeatEnabled, setRepeatEnabled] = useState(false);

@@ -8,8 +8,8 @@ import { logCmsError } from "@/lib/cms/logging";
 import {
   CMS_BUCKETS,
   deleteImage,
+  resolveCmsImageUpload,
   resolveImageSrc,
-  uploadImage,
 } from "@/lib/media/storage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -210,13 +210,16 @@ export async function uploadPopupImage(
 ): Promise<PopupImageActionResult> {
   await requireAdmin();
 
-  const file = formData.get("image");
-  if (!(file instanceof File) || file.size === 0) {
+  const upload = await resolveCmsImageUpload(
+    POPUP_BUCKET,
+    formData,
+    "image",
+    "uploaded_image_path",
+  );
+  if (upload.kind === "none") {
     return { status: "error", message: "Please choose an image file." };
   }
-
-  const upload = await uploadImage(POPUP_BUCKET, file);
-  if (!upload.ok) {
+  if (upload.kind === "error") {
     return { status: "error", message: upload.error };
   }
 

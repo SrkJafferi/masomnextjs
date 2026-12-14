@@ -30,15 +30,34 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { createBanner, deleteBanner, updateBanner } from "@/features/banners/actions";
+import {
+  createBanner as createBannerBase,
+  deleteBanner,
+  updateBanner as updateBannerBase,
+} from "@/features/banners/actions";
 import type { BannerAdminItem, BannerImageSource } from "@/features/banners/types";
 import { HERO_DEFAULTS } from "@/features/home/data/hero-slides";
-import { idleResult, isValidExternalImageUrl } from "@/lib/cms/validation";
+import {
+  idleResult,
+  isValidExternalImageUrl,
+  withSafeAction,
+} from "@/lib/cms/validation";
+import { withDirectImageUpload } from "@/lib/media/client-upload";
+import { CMS_BUCKETS } from "@/lib/media/image-validation";
 import { cn } from "@/lib/utils";
 
 type DialogState = { mode: "create" } | { mode: "edit"; banner: BannerAdminItem } | null;
 
-type BannerAction = typeof createBanner;
+type BannerAction = ReturnType<typeof withSafeAction>;
+
+const createBanner = withDirectImageUpload(
+  { bucket: CMS_BUCKETS.banners, fileField: "image", pathField: "uploaded_image_path" },
+  withSafeAction(createBannerBase),
+);
+const updateBanner = withDirectImageUpload(
+  { bucket: CMS_BUCKETS.banners, fileField: "image", pathField: "uploaded_image_path" },
+  withSafeAction(updateBannerBase),
+);
 
 function SourcePicker({
   value,

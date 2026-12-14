@@ -6,7 +6,7 @@ import { requireAdmin } from "@/features/auth/guard";
 import { logAdminActivity } from "@/lib/cms/activity";
 import { logCmsError } from "@/lib/cms/logging";
 import type { ActionResult } from "@/lib/cms/validation";
-import { CMS_BUCKETS, deleteImage, uploadImage } from "@/lib/media/storage";
+import { CMS_BUCKETS, deleteImage, resolveCmsImageUpload } from "@/lib/media/storage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { getBannerById } from "./queries";
@@ -80,12 +80,16 @@ export async function createBanner(
   let externalUrl: string | null = null;
 
   if (parsed.data.image_source === "storage") {
-    const file = formData.get("image");
-    if (!(file instanceof File) || file.size === 0) {
+    const upload = await resolveCmsImageUpload(
+      BUCKET,
+      formData,
+      "image",
+      "uploaded_image_path",
+    );
+    if (upload.kind === "none") {
       return { status: "error", message: "Please choose a banner image." };
     }
-    const upload = await uploadImage(BUCKET, file);
-    if (!upload.ok) {
+    if (upload.kind === "error") {
       return { status: "error", message: upload.error };
     }
     imagePath = upload.path;
@@ -176,12 +180,16 @@ export async function updateBanner(
   let replacedPath: string | null = null;
 
   if (source === "storage") {
-    const file = formData.get("image");
-    if (file instanceof File && file.size > 0) {
-      const upload = await uploadImage(BUCKET, file);
-      if (!upload.ok) {
-        return { status: "error", message: upload.error };
-      }
+    const upload = await resolveCmsImageUpload(
+      BUCKET,
+      formData,
+      "image",
+      "uploaded_image_path",
+    );
+    if (upload.kind === "error") {
+      return { status: "error", message: upload.error };
+    }
+    if (upload.kind === "uploaded") {
       imagePath = upload.path;
       uploadedPath = imagePath;
       // Replace the previous image once the update lands (if there was one).

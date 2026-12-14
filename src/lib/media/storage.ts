@@ -5,79 +5,114 @@ import { randomUUID } from "node:crypto";
 import { getSupabasePublicEnv } from "@/config/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-/** CMS storage buckets (created in supabase/migrations/*_storage.sql). */
-export const CMS_BUCKETS = {
-  banners: "banners",
-  programs: "programs",
-  /** Dedicated Website Popup artwork bucket (public read, admin-only write). */
-  popup: "popup",
-} as const;
+import {
+  ACCEPTED_IMAGE_LABEL,
+  ACCEPTED_IMAGE_TYPES,
+  CMS_BUCKETS,
+  EXTENSION_BY_TYPE,
+  MAX_IMAGE_BYTES,
+  detectImageType,
+  detectImageTypeFromBytes,
+  isValidUuidImageName,
+  validateImageFile,
+  type CmsBucket,
+  type CmsImageType,
+  type ImageValidation,
+} from "./image-validation";
 
-export type CmsBucket = (typeof CMS_BUCKETS)[keyof typeof CMS_BUCKETS];
-
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
-export const ACCEPTED_IMAGE_TYPES = ["image/webp", "image/jpeg", "image/png"] as const;
-export const ACCEPTED_IMAGE_LABEL = "WebP, JPEG, or PNG";
-
-type CmsImageType = (typeof ACCEPTED_IMAGE_TYPES)[number];
-
-const EXTENSION_BY_TYPE: Record<CmsImageType, string> = {
-  "image/webp": "webp",
-  "image/jpeg": "jpg",
-  "image/png": "png",
+export {
+  ACCEPTED_IMAGE_LABEL,
+  ACCEPTED_IMAGE_TYPES,
+  CMS_BUCKETS,
+  MAX_IMAGE_BYTES,
+  validateImageFile,
+  type CmsBucket,
+  type CmsImageType,
+  type ImageValidation,
 };
 
-export type ImageValidation = { ok: true } | { ok: false; error: string };
 export type UploadResult = { ok: true; path: string } | { ok: false; error: string };
+export type SignedUploadResult =
+  | { ok: true; path: string; signedUrl: string; token: string }
+  | { ok: false; error: string };
 
-/** Server-side gate: only real, small, image files of an allowed type. */
-export function validateImageFile(file: File | null): ImageValidation {
-  if (!file || file.size === 0) {
-    return { ok: false, error: "Please choose an image file." };
+export type ResolvedUploadInput =
+  | { kind: "none" }
+  | { kind: "uploaded"; path: string }
+  | { kind: "error"; error: string };
+
+/**
+ * Issues a single-use signed upload URL for a server-generated UUID path in a
+ * CMS bucket using the authenticated admin's Supabase session (enforces Storage RLS).
+ */
+export async function createSignedCmsUpload(
+  bucket: CmsBucket,
+  contentType: CmsImageType,
+): Promise<SignedUploadResult> {
+  const extension = EXTENSION_BY_TYPE[contentType];
+  const path = `${randomUUID()}.${extension}`;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage.from(bucket).createSignedUploadUrl(path);
+
+  if (error || !data) {
+    return { ok: false, error: "Could not start image upload. Please try again." };
   }
-  if (
-    !ACCEPTED_IMAGE_TYPES.includes(file.type as (typeof ACCEPTED_IMAGE_TYPES)[number])
-  ) {
-    return { ok: false, error: `Only ${ACCEPTED_IMAGE_LABEL} images are allowed.` };
-  }
-  if (file.size > MAX_IMAGE_BYTES) {
-    return { ok: false, error: "Image must be 5 MB or smaller." };
-  }
-  return { ok: true };
+  return { ok: true, path: data.path, signedUrl: data.signedUrl, token: data.token };
 }
 
 /**
- * Inspects the file's leading bytes ("magic number") and returns the actual
- * image type, or null if the content is not a supported image. This does NOT
- * trust the browser-provided MIME type — a file renamed/relabelled to look like
- * an image (or an executable disguised as one) will not match a signature and
- * is rejected. The detected type is what we persist, so the stored object's
- * extension/content-type always reflects the real bytes.
+ * Verifies a directly uploaded object exists in `bucket` and that its leading
+ * 12 bytes match the expected image signature (preventing spoofed extensions
+ * or arbitrary client-chosen paths). Deletes invalid objects immediately.
  */
-async function detectImageType(file: File): Promise<CmsImageType | null> {
-  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  const matches = (signature: number[], offset = 0) =>
-    signature.every((byte, index) => header[offset + index] === byte);
-
-  // JPEG: FF D8 FF
-  if (matches([0xff, 0xd8, 0xff])) return "image/jpeg";
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
-  if (matches([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return "image/png";
-  // WebP: "RIFF" .... "WEBP"
-  if (matches([0x52, 0x49, 0x46, 0x46]) && matches([0x57, 0x45, 0x42, 0x50], 8)) {
-    return "image/webp";
+export async function verifyUploadedCmsImage(
+  bucket: CmsBucket,
+  path: string,
+): Promise<UploadResult> {
+  if (!isValidUuidImageName(path)) {
+    return { ok: false, error: "The uploaded image reference is invalid." };
   }
-  return null;
+
+  const publicUrl = resolveImageSrc(bucket, path);
+  if (!publicUrl) {
+    return { ok: false, error: "The uploaded image could not be verified." };
+  }
+
+  try {
+    const response = await fetch(publicUrl, {
+      headers: { Range: "bytes=0-11" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: "The uploaded image could not be found. Please upload it again.",
+      };
+    }
+
+    const header = new Uint8Array(await response.arrayBuffer()).slice(0, 12);
+    const detected = detectImageTypeFromBytes(header);
+    if (!detected || !isValidUuidImageName(path, detected)) {
+      await deleteImage(bucket, path);
+      return { ok: false, error: `Only ${ACCEPTED_IMAGE_LABEL} images are allowed.` };
+    }
+
+    return { ok: true, path };
+  } catch {
+    return {
+      ok: false,
+      error: "Could not verify the uploaded image. Please try again.",
+    };
+  }
 }
 
 /**
  * Uploads an image to a CMS bucket using the caller's authenticated session,
  * so Storage RLS (admin-only writes) is enforced. Returns the bucket-relative
  * object path to persist in the row's *_path column.
- *
- * Validation is layered: a fast metadata check (declared type + size) followed
- * by a content signature check. The stored extension/content-type come from the
- * detected type, never from the (spoofable) browser MIME or the file name.
  */
 export async function uploadImage(bucket: CmsBucket, file: File): Promise<UploadResult> {
   const valid = validateImageFile(file);
@@ -101,6 +136,35 @@ export async function uploadImage(bucket: CmsBucket, file: File): Promise<Upload
     return { ok: false, error: "Image upload failed. Please try again." };
   }
   return { ok: true, path };
+}
+
+/**
+ * Resolves either a directly uploaded storage path (`pathField`) or a fallback
+ * multipart `File` (`fileField`) submitted through a Server Action form.
+ */
+export async function resolveCmsImageUpload(
+  bucket: CmsBucket,
+  formData: FormData,
+  fileField: string,
+  pathField: string,
+): Promise<ResolvedUploadInput> {
+  const directRaw = formData.get(pathField);
+  if (typeof directRaw === "string" && directRaw.trim().length > 0) {
+    const verified = await verifyUploadedCmsImage(bucket, directRaw.trim());
+    return verified.ok
+      ? { kind: "uploaded", path: verified.path }
+      : { kind: "error", error: verified.error };
+  }
+
+  const file = formData.get(fileField);
+  if (file instanceof File && file.size > 0) {
+    const upload = await uploadImage(bucket, file);
+    return upload.ok
+      ? { kind: "uploaded", path: upload.path }
+      : { kind: "error", error: upload.error };
+  }
+
+  return { kind: "none" };
 }
 
 /** Removes an object from a bucket. Silently ignores empty/local paths. */

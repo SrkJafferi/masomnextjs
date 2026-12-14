@@ -116,6 +116,10 @@ function actionHarness({
         uploads.push({ bucket, file });
         return { ok: true, path: "shared-poster.webp" };
       },
+      verifyUploadedCmsImage: async (bucket, path) => {
+        uploads.push({ bucket, path });
+        return { ok: true, path };
+      },
       deleteImage: async (bucket, path) => removed.push({ bucket, path }),
     },
     "@/lib/supabase/server": { createSupabaseServerClient: async () => client },
@@ -345,4 +349,22 @@ test("failed recurring edits do not fall back to a partial update", async () => 
     assert.equal(harness.removed.length, uploadReferences === 0 ? 1 : 0);
     if (code === "P0002") assert.match(result.message, /no longer exists/);
   }
+});
+
+test("direct signed upload path verifies without multipart upload and cleans up on DB failure", async () => {
+  const path = "11111111-2222-3333-4444-555555555555.jpg";
+  const okHarness = actionHarness();
+  const okForm = dailyForm({ repeat_enabled: "false", recurrence_last_date: "" });
+  okForm.set("uploaded_poster_path", path);
+  const okResult = await okHarness.createProgram(validation.idleResult, okForm);
+  assert.equal(okResult.status, "success");
+  assert.equal(okHarness.inserts[0].poster_path, path);
+  assert.deepEqual(okHarness.uploads, [{ bucket: "programs", path }]);
+
+  const failHarness = actionHarness({ databaseError: { code: "08006" } });
+  const failForm = dailyForm({ repeat_enabled: "false", recurrence_last_date: "" });
+  failForm.set("uploaded_poster_path", path);
+  const failResult = await failHarness.createProgram(validation.idleResult, failForm);
+  assert.equal(failResult.status, "error");
+  assert.deepEqual(failHarness.removed, [{ bucket: "programs", path }]);
 });

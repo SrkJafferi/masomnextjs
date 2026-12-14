@@ -11,7 +11,12 @@ import {
 } from "@/lib/cms/diagnostics";
 import { logCmsError } from "@/lib/cms/logging";
 import type { ActionResult } from "@/lib/cms/validation";
-import { CMS_BUCKETS, deleteImage, uploadImage } from "@/lib/media/storage";
+import {
+  CMS_BUCKETS,
+  deleteImage,
+  uploadImage,
+  verifyUploadedCmsImage,
+} from "@/lib/media/storage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import {
@@ -213,6 +218,26 @@ function stringEntries(formData: FormData): Record<string, unknown> {
 }
 
 /**
+ * Resolves a newly uploaded poster from either a pre-uploaded storage key
+ * (`uploaded_poster_path` from direct signed upload) or a multipart `File`.
+ */
+async function resolveNewPosterUpload(
+  formData: FormData,
+): Promise<{ ok: true; path: string | null } | { ok: false; error: string }> {
+  const directPath = formData.get("uploaded_poster_path");
+  if (typeof directPath === "string" && directPath.trim().length > 0) {
+    return verifyUploadedCmsImage(BUCKET, directPath.trim());
+  }
+
+  const file = formData.get("poster");
+  if (file instanceof File && file.size > 0) {
+    return uploadImage(BUCKET, file);
+  }
+
+  return { ok: true, path: null };
+}
+
+/**
  * The value of the hidden `poster_ref` field (a storage name chosen from the
  * media library), or null when the admin uploaded a file / kept the poster.
  */
@@ -373,21 +398,20 @@ export async function createProgram(
     let uploadedPath: string | null = null;
     let posterPath: string | null = null;
 
-    const file = formData.get("poster");
-    if (file instanceof File && file.size > 0) {
-      const upload = await uploadImage(BUCKET, file);
-      if (!upload.ok) {
-        return fail({
-          correlationId,
-          operation,
-          stage: "upload",
-          errorCode: "UPLOAD_FAILED",
-          detail: upload.error,
-          userMessage: upload.error,
-        });
-      }
-      uploadedPath = upload.path;
-      posterPath = upload.path;
+    const posterUpload = await resolveNewPosterUpload(formData);
+    if (!posterUpload.ok) {
+      return fail({
+        correlationId,
+        operation,
+        stage: "upload",
+        errorCode: "UPLOAD_FAILED",
+        detail: posterUpload.error,
+        userMessage: posterUpload.error,
+      });
+    }
+    if (posterUpload.path) {
+      uploadedPath = posterUpload.path;
+      posterPath = posterUpload.path;
     } else {
       const reuseName = readPosterRef(formData);
       if (reuseName) {
@@ -552,21 +576,20 @@ export async function updateProgram(
     let replacementPosterPath: string | null = null;
     let uploadedPath: string | null = null;
 
-    const file = formData.get("poster");
-    if (file instanceof File && file.size > 0) {
-      const upload = await uploadImage(BUCKET, file);
-      if (!upload.ok) {
-        return fail({
-          correlationId,
-          operation,
-          stage: "upload",
-          errorCode: "UPLOAD_FAILED",
-          detail: upload.error,
-          userMessage: upload.error,
-        });
-      }
-      uploadedPath = upload.path;
-      replacementPosterPath = upload.path;
+    const posterUpload = await resolveNewPosterUpload(formData);
+    if (!posterUpload.ok) {
+      return fail({
+        correlationId,
+        operation,
+        stage: "upload",
+        errorCode: "UPLOAD_FAILED",
+        detail: posterUpload.error,
+        userMessage: posterUpload.error,
+      });
+    }
+    if (posterUpload.path) {
+      uploadedPath = posterUpload.path;
+      replacementPosterPath = posterUpload.path;
     } else {
       const reuseName = readPosterRef(formData);
       if (reuseName && reuseName !== existing.poster_path) {
